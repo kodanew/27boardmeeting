@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리집 공유 가계부 (26.12~)</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --blue: #2563eb;
+      --green: #059669;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    header {
+      background: var(--primary); color: #fff; padding: 14px 16px;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .month-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 600px; margin: 0 auto;
+    }
+    .month-nav button {
+      background: rgba(255,255,255,0.2); border: none; color: #fff;
+      padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .month-title { font-size: 18px; font-weight: 700; }
+
+    .container { max-width: 600px; margin: 12px auto; padding: 0 12px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 15px;
+      margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 700; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    .sync-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+      padding: 9px 12px; margin-bottom: 12px; font-size: 13px;
+    }
+    .sync-actions { display: flex; gap: 6px; }
+    .btn-mini {
+      border: 1px solid #93c5fd; background: #fff; color: var(--primary);
+      border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px;
+    }
+    .stat-label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+    .stat-val { font-size: 16px; font-weight: 700; }
+    .stat-val.danger { color: var(--danger); }
+    .stat-val.blue { color: var(--blue); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full { grid-column: span 2; }
+    label { font-size: 12px; font-weight: 600; color: var(--sub); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 11px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 15px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .btn-submit {
+      grid-column: span 2; background: var(--primary); color: #fff;
+      border: none; border-radius: 10px; padding: 13px;
+      font-size: 16px; font-weight: 700; margin-top: 4px; cursor: pointer;
+    }
+    .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1; padding: 10px 6px; border: none; border-radius: 9px;
+      background: #e5e7eb; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .item-left { display: flex; flex-direction: column; gap: 3px; }
+    .item-title { font-size: 14px; font-weight: 600; }
+    .item-sub { font-size: 12px; color: var(--sub); }
+    .item-right { display: flex; align-items: center; gap: 8px; }
+    .item-amount { font-size: 15px; font-weight: 700; white-space: nowrap; }
+
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      padding: 2px 6px; border-radius: 5px; margin-right: 5px;
+      background: #e0e7ff; color: #1d4ed8;
+    }
+    .badge.hana { background: #dcfce7; color: #15803d; }
+    .badge.local { background: #fef3c7; color: #b45309; }
+
+    .btn-del {
+      border: none; background: #fee2e2; color: #b91c1c;
+      border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    .account-row {
+      display: flex; justify-content: space-between; padding: 8px 0;
+      border-bottom: 1px dashed var(--border); font-size: 14px;
+    }
+    .account-row:last-child { border-bottom: none; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      z-index: 200; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal-box h3 { margin: 0 0 8px; font-size: 17px; }
+    .modal-desc { font-size: 12px; color: var(--sub); margin-bottom: 12px; line-height: 1.45; }
+    .modal-field { margin-bottom: 10px; }
+    .modal-btns { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-btns button { flex: 1; padding: 11px; border-radius: 9px; font-weight: 700; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="month-nav">
+    <button id="prevMonth">◀ 이전달</button>
+    <div class="month-title" id="monthLabel">2026년 12월</div>
+    <button id="nextMonth">다음달 ▶</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="sync-bar">
+    <span id="syncStatusText">⚪ GitHub 미연동 (로컬 저장)</span>
+    <div class="sync-actions">
+      <button type="button" class="btn-mini" onclick="syncFromGitHub(true)">🔄 새로고침</button>
+      <button type="button" class="btn-mini" onclick="openConfigModal()">⚙️ GitHub 연동</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>📊 <span id="summaryMonthTitle">12월</span> 요약</span>
+      <span id="lastSyncTime" style="font-size:11px; color:var(--sub);"></span>
+    </div>
+    <div class="summary-grid">
+      <div class="stat-box">
+        <div class="stat-label" id="nextBillLabel">다음달(1월) 13일 하나은행 출금예상</div>
+        <div class="stat-val danger" id="nextBillAmount">0원</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">이번달 변동 지출 합계</div>
+        <div class="stat-val blue" id="varSumAmount">0원</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">우리은행 고정 자동이체</div>
+        <div class="stat-val" id="wooriSumAmount">0원</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">하나은행 고정 자동이체</div>
+        <div class="stat-val" id="hanaBankSumAmount">0원</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✍️ 지출 입력</div>
+    <form id="expenseForm" class="form-grid">
+      <div class="form-group">
+        <label for="dateInput">날짜</label>
+        <input type="date" id="dateInput" required />
+      </div>
+      <div class="form-group">
+        <label for="cardInput">카드명 / 결제수단</label>
+        <select id="cardInput" required>
+          <option value="하나카드">하나카드</option>
+          <option value="삼성카드">삼성카드</option>
+          <option value="현대카드">현대카드</option>
+          <option value="지역카드(하머니)">지역카드(하머니)</option>
+          <option value="현금/계좌이체">현금/계좌이체</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="amountInput">금액 (원)</label>
+        <input type="number" id="amountInput" inputmode="numeric" placeholder="예: 12000" required />
+      </div>
+      <div class="form-group">
+        <label for="placeInput">사용처</label>
+        <input type="text" id="placeInput" placeholder="예: 편의점, 마트" required />
+      </div>
+      <div class="form-group full">
+        <label for="memoInput">메모</label>
+        <input type="text" id="memoInput" placeholder="메모 입력 (예: 남편/아내 구분, 상세내용)" />
+      </div>
+      <button type="submit" class="btn-submit" id="submitBtn">저장 및 GitHub 공유하기</button>
+    </form>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('tab-var', this)">월간 입력내역</button>
+    <button class="tab-btn" onclick="showTab('tab-fixed', this)">고정결제·이체</button>
+    <button class="tab-btn" onclick="showTab('tab-info', this)">계좌·연간구독</button>
+  </div>
+
+  <div id="tab-var" class="card tab-panel">
+    <div class="card-title">
+      <span>🧾 월간 지출 내역</span>
+      <span id="varCountText" style="font-size:12px; color:var(--sub);">0건</span>
+    </div>
+    <div id="varListBox"></div>
+  </div>
+
+  <div id="tab-fixed" class="card tab-panel" style="display:none;">
+    <div class="card-title">💳 하나카드 고정결제 (익월 13일 합산)</div>
+    <div id="fixedHanaCardBox"></div>
+    <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+    <div class="card-title">🏦 우리은행 자동이체</div>
+    <div id="fixedWooriBox"></div>
+    <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+    <div class="card-title">🏦 하나은행 자동이체</div>
+    <div id="fixedHanaBankBox"></div>
+  </div>
+
+  <div id="tab-info" class="card tab-panel" style="display:none;">
+    <div class="card-title">💰 계좌 잔액 (2026년 11월 30일 기준)</div>
+    <div class="account-row"><span>우리은행</span><strong>82,512원</strong></div>
+    <div class="account-row"><span>하나은행</span><strong>3,538,235원</strong></div>
+    <div class="account-row"><span>신한은행</span><strong>6,400,000원</strong></div>
+    <div class="account-row" style="background:#f8fafc; padding:8px; border-radius:8px; margin-top:6px;">
+      <span>총액</span><strong style="color:var(--primary);">10,020,747원</strong>
+    </div>
+
+    <div class="card-title" style="margin-top:18px;">📅 연간 구독 일정</div>
+    <div class="list-item">
+      <div class="item-left">
+        <span class="item-title">티빙구독</span>
+        <span class="item-sub">매년 7월 2일</span>
+      </div>
+      <div class="item-amount">169,000원</div>
+    </div>
+    <div class="list-item">
+      <div class="item-left">
+        <span class="item-title">웨이브구독</span>
+        <span class="item-sub">매년 7월 2일</span>
+      </div>
+      <div class="item-amount">139,000원</div>
+    </div>
+    <div class="list-item">
+      <div class="item-left">
+        <span class="item-title">네이버구독</span>
+        <span class="item-sub">매년 8월 27일</span>
+      </div>
+      <div class="item-amount">46,800원</div>
+    </div>
+  </div>
+</div>
+
+<div id="configModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>⚙️ GitHub 저장소 연동 설정</h3>
+    <div class="modal-desc">
+      입력한 정보는 현재 핸드폰 브라우저에만 저장됩니다.<br/>
+      가족 각자의 핸드폰에서 동일한 저장소 정보와 토큰을 입력하면 <b>data.json</b> 파일로 내역이 자동 공유됩니다.
+    </div>
+    <div class="modal-field">
+      <label>GitHub 아이디 (Owner)</label>
+      <input type="text" id="cfgOwner" placeholder="예: kodanew" />
+    </div>
+    <div class="modal-field">
+      <label>저장소 이름 (Repository)</label>
+      <input type="text" id="cfgRepo" placeholder="예: my-ledger" />
+    </div>
+    <div class="modal-field">
+      <label>데이터 파일 경로 (기본값: data.json)</label>
+      <input type="text" id="cfgPath" value="data.json" />
+    </div>
+    <div class="modal-field">
+      <label>GitHub Personal Access Token (Contents 쓰기 권한)</label>
+      <input type="password" id="cfgToken" placeholder="github_pat_... 또는 ghp_..." />
+    </div>
+    <div class="modal-btns">
+      <button type="button" style="background:#e5e7eb; color:#111;" onclick="closeConfigModal()">닫기</button>
+      <button type="button" style="background:var(--primary); color:#fff;" onclick="saveGitHubConfig()">저장 및 동기화</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "github_ledger_items_v2";
+  const CFG_KEY = "github_ledger_cfg_v1";
+
+  const FIXED = {
+    hanaCard: [
+      { day: 1, title: "아파트 현관 출입문", amount: 1100 },
+      { day: 11, title: "휴대폰", amount: 31003 },
+      { day: 12, title: "넷플릭스 구독", amount: 27000 },
+      { day: 21, title: "정수기", amount: 31400 },
+      { day: 21, title: "SK브로드밴드", amount: 35200 },
+      { day: 25, title: "쿠팡구독", amount: 7890 },
+      { day: 27, title: "관리비 (평균)", amount: 400000 }
+    ],
+    wooriBank: [
+      { day: 1, title: "우리은행 청약", amount: 20000 },
+      { day: 15, title: "KB보험", amount: 57915 },
+      { day: 15, title: "우체국보험", amount: 22770 },
+      { day: 15, title: "흥국화재보험", amount: 59193 },
+      { day: 29, title: "아기청약", amount: 50000 }
+    ],
+    hanaBank: [
+      { day: 1, title: "생활비", amount: 550000 },
+      { day: 1, title: "하나적금", amount: 100000 },
+      { day: 7, title: "은행대출", amount: 1767262 },
+      { day: 13, title: "삼성화재보험", amount: 31000 },
+      { day: 20, title: "변호사비용", amount: 385000 }
+    ],
+    annual: [
+      { month: 7, day: 2, title: "티빙구독", amount: 169000 },
+      { month: 7, day: 2, title: "웨이브구독", amount: 139000 },
+      { month: 8, day: 27, title: "네이버구독", amount: 46800 }
+    ]
+  };
+
+  let curYear = 2026;
+  let curMonth = 12;
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  let ghConfig = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+
+  function toBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+
+  function fromBase64(b64) {
+    const bin = atob(b64.replace(/
+/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function setDefaultDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    const today = `${y}-${m}-${d}`;
+    document.getElementById("dateInput").value = today < "2026-12-01" ? "2026-12-01" : today;
+  }
+
+  async function fetchRemoteData() {
+    if (!ghConfig || !ghConfig.owner || !ghConfig.repo || !ghConfig.token) return null;
+    const path = ghConfig.path || "data.json";
+    const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${path}?t=${Date.now()}`;
+
+    const res = await fetch(url, {
+      headers: {
+        "Authorization": `Bearer ${ghConfig.token}`,
+        "Accept": "application/vnd.github+json"
+      }
+    });
+
+    if (res.status === 404) {
+      return { sha: null, list: [] };
+    }
+    if (!res.ok) {
+      throw new Error(`GitHub 조회 실패 (${res.status})`);
+    }
+    const json = await res.json();
+    const decoded = fromBase64(json.content || "");
+    const parsed = decoded.trim() ? JSON.parse(decoded) : [];
+    return { sha: json.sha, list: Array.isArray(parsed) ? parsed : [] };
+  }
+
+  async function syncFromGitHub(showAlert = false) {
+    if (!ghConfig || !ghConfig.token) {
+      document.getElementById("syncStatusText").textContent = "⚪ GitHub 미연동 (로컬 저장)";
+      return;
+    }
+    try {
+      document.getElementById("syncStatusText").textContent = "🔄 GitHub 불러오는 중...";
+      const remote = await fetchRemoteData();
+      if (remote) {
+        items = remote.list;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        render();
+        const nowStr = new Date().toTimeString().slice(0, 5);
+        document.getElementById("syncStatusText").textContent = `🟢 ${ghConfig.repo}/${ghConfig.path || "data.json"} 연동됨`;
+        document.getElementById("lastSyncTime").textContent = `${nowStr} 동기화`;
+        if (showAlert) alert("최신 가계부 내역을 불러왔습니다.");
+      }
+    } catch (err) {
+      document.getElementById("syncStatusText").textContent = "🔴 동기화 오류 (설정 확인)";
+      if (showAlert) alert("동기화 실패: " + err.message);
+    }
+  }
+
+  async function pushWithMerge(mutatorFn) {
+    if (!ghConfig || !ghConfig.token) {
+      items = mutatorFn(items);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      render();
+      return;
+    }
+
+    const remote = await fetchRemoteData();
+    const merged = mutatorFn(remote.list);
+    const path = ghConfig.path || "data.json";
+    const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${path}`;
+
+    const body = {
+      message: `가계부 업데이트 (${new Date().toLocaleString("ko-KR")})`,
+      content: toBase64(JSON.stringify(merged, null, 2))
+    };
+    if (remote.sha) body.sha = remote.sha;
+
+    const putRes = await fetch(url, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${ghConfig.token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!putRes.ok) {
+      const errJson = await putRes.json().catch(() => ({}));
+      throw new Error(errJson.message || `저장 실패 (${putRes.status})`);
+    }
+
+    items = merged;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    const nowStr = new Date().toTimeString().slice(0, 5);
+    document.getElementById("syncStatusText").textContent = `🟢 ${ghConfig.repo}/${path} 저장완료`;
+    document.getElementById("lastSyncTime").textContent = `${nowStr} 동기화`;
+    render();
+  }
+
+  document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    const dateVal = document.getElementById("dateInput").value;
+    const cardVal = document.getElementById("cardInput").value;
+    const amountVal = Number(document.getElementById("amountInput").value);
+    const placeVal = document.getElementById("placeInput").value.trim();
+    const memoVal = document.getElementById("memoInput").value.trim();
+
+    if (!dateVal || !amountVal || !placeVal) return;
+
+    const newItem = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      date: dateVal,
+      card: cardVal,
+      amount: amountVal,
+      place: placeVal,
+      memo: memoVal
+    };
+
+    btn.disabled = true;
+    btn.textContent = "GitHub에 저장 중...";
+
+    try {
+      await pushWithMerge((latestList) => [...latestList, newItem]);
+
+      const [y, m] = dateVal.split("-").map(Number);
+      curYear = y;
+      curMonth = m;
+      render();
+
+      document.getElementById("amountInput").value = "";
+      document.getElementById("placeInput").value = "";
+      document.getElementById("memoInput").value = "";
+    } catch (err) {
+      alert("저장 중 오류가 발생했습니다:\n" + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "저장 및 GitHub 공유하기";
+    }
+  });
+
+  async function deleteItem(id) {
+    if (!confirm("이 내역을 삭제할까요?")) return;
+    try {
+      document.getElementById("syncStatusText").textContent = "🔄 삭제 반영 중...";
+      await pushWithMerge((latestList) => latestList.filter(x => String(x.id) !== String(id)));
+    } catch (err) {
+      alert("삭제 실패: " + err.message);
+    }
+  }
+
+  function openConfigModal() {
+    if (ghConfig) {
+      document.getElementById("cfgOwner").value = ghConfig.owner || "";
+      document.getElementById("cfgRepo").value = ghConfig.repo || "";
+      document.getElementById("cfgPath").value = ghConfig.path || "data.json";
+      document.getElementById("cfgToken").value = ghConfig.token || "";
+    }
+    document.getElementById("configModal").classList.add("open");
+  }
+
+  function closeConfigModal() {
+    document.getElementById("configModal").classList.remove("open");
+  }
+
+  async function saveGitHubConfig() {
+    const owner = document.getElementById("cfgOwner").value.trim();
+    const repo = document.getElementById("cfgRepo").value.trim();
+    const path = document.getElementById("cfgPath").value.trim() || "data.json";
+    const token = document.getElementById("cfgToken").value.trim();
+
+    if (!owner || !repo || !token) {
+      alert("아이디, 저장소 이름, 토큰을 모두 입력해 주세요.");
+      return;
+    }
+
+    ghConfig = { owner, repo, path, token };
+    localStorage.setItem(CFG_KEY, JSON.stringify(ghConfig));
+    closeConfigModal();
+    await syncFromGitHub(true);
+  }
+
+  document.getElementById("prevMonth").addEventListener("click", () => {
+    if (curYear === 2026 && curMonth === 12) {
+      alert("2026년 12월부터 시작하는 가계부입니다.");
+      return;
+    }
+    curMonth--;
+    if (curMonth < 1) { curMonth = 12; curYear--; }
+    render();
+  });
+
+  document.getElementById("nextMonth").addEventListener("click", () => {
+    curMonth++;
+    if (curMonth > 12) { curMonth = 1; curYear++; }
+    render();
+  });
+
+  function render() {
+    const ym = `${curYear}-${String(curMonth).padStart(2, "0")}`;
+    document.getElementById("monthLabel").textContent = `${curYear}년 ${curMonth}월`;
+    document.getElementById("summaryMonthTitle").textContent = `${curMonth}월`;
+
+    const nextM = curMonth === 12 ? 1 : curMonth + 1;
+    document.getElementById("nextBillLabel").textContent = `다음달(${nextM}월) 13일 하나은행 출금예상`;
+
+    const monthItems = items
+      .filter(i => i.date && i.date.startsWith(ym))
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    const hanaCardFixed = FIXED.hanaCard.reduce((s, x) => s + x.amount, 0);
+    const wooriFixed = FIXED.wooriBank.reduce((s, x) => s + x.amount, 0);
+    const hanaBankFixed = FIXED.hanaBank.reduce((s, x) => s + x.amount, 0);
+    const annualThisMonth = FIXED.annual
+      .filter(x => x.month === curMonth)
+      .reduce((s, x) => s + x.amount, 0);
+
+    const creditList = ["하나카드", "삼성카드", "현대카드"];
+    const cardVar = monthItems
+      .filter(i => creditList.includes(i.card))
+      .reduce((s, i) => s + i.amount, 0);
+
+    const allVar = monthItems.reduce((s, i) => s + i.amount, 0);
+    const nextBill = hanaCardFixed + cardVar + annualThisMonth;
+
+    document.getElementById("nextBillAmount").textContent = nextBill.toLocaleString() + "원";
+    document.getElementById("varSumAmount").textContent = allVar.toLocaleString() + "원";
+    document.getElementById("wooriSumAmount").textContent = wooriFixed.toLocaleString() + "원";
+    document.getElementById("hanaBankSumAmount").textContent = hanaBankFixed.toLocaleString() + "원";
+
+    document.getElementById("varCountText").textContent = `${monthItems.length}건`;
+    const box = document.getElementById("varListBox");
+
+    if (monthItems.length === 0) {
+      box.innerHTML = `<div style="text-align:center; color:var(--sub); padding:18px 0; font-size:14px;">입력된 내역이 없습니다.</div>`;
+    } else {
+      box.innerHTML = monthItems.map(i => {
+        const badgeCls = i.card.includes("하머니") ? "local" : (i.card.includes("하나") ? "hana" : "");
+        return `
+          <div class="list-item">
+            <div class="item-left">
+              <div><span class="badge ${badgeCls}">${i.card}</span><span class="item-title">${i.place}</span></div>
+              <span class="item-sub">${i.date}${i.memo ? " · " + i.memo : ""}</span>
+            </div>
+            <div class="item-right">
+              <span class="item-amount">${i.amount.toLocaleString()}원</span>
+              <button class="btn-del" onclick="deleteItem('${i.id}')">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    renderFixed("fixedHanaCardBox", FIXED.hanaCard, "하나카드");
+    renderFixed("fixedWooriBox", FIXED.wooriBank, "우리은행");
+    renderFixed("fixedHanaBankBox", FIXED.hanaBank, "하나은행");
+  }
+
+  function renderFixed(elId, arr, label) {
+    document.getElementById(elId).innerHTML = arr.map(x => `
+      <div class="list-item">
+        <div class="item-left">
+          <span class="item-title">${x.title}</span>
+          <span class="item-sub">매월 ${x.day}일 · ${label}</span>
+        </div>
+        <div class="item-amount">${x.amount.toLocaleString()}원</div>
+      </div>
+    `).join("");
+  }
+
+  function showTab(tabId, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.style.display = "none");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).style.display = "block";
+    btn.classList.add("active");
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && ghConfig && ghConfig.token) {
+      syncFromGitHub(false);
+    }
+  });
+
+  setDefaultDate();
+  render();
+  syncFromGitHub(false);
+</script>
+</body>
+</html>
