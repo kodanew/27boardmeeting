@@ -39,10 +39,9 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 16px 46px 32px 16px; /* 우측 견출지 공간 확보 */
+      padding: 16px 46px 32px 16px;
     }
 
-    /* 메인 컨테이너 */
     .app-container {
       width: 100%;
       max-width: 640px;
@@ -57,7 +56,6 @@
       min-height: calc(100vh - 48px);
     }
 
-    /* 상단 헤더 바 */
     .top-bar {
       background: linear-gradient(135deg, var(--navy) 0%, #16335b 100%);
       color: #fff;
@@ -83,7 +81,6 @@
       font-weight: 600;
     }
 
-    /* 페이지 영역 */
     .page {
       display: none;
       padding: 28px 24px 36px;
@@ -154,7 +151,6 @@
       color: #f3d28b;
     }
 
-    /* 공통 타이포그래피 & 카드 스타일 */
     .sec-label {
       display: inline-block;
       font-size: 12px;
@@ -218,7 +214,6 @@
       margin-bottom: 4px;
     }
 
-    /* 정보 테이블 (페이지2) */
     .info-list {
       border-top: 1px solid var(--border);
     }
@@ -253,7 +248,6 @@
       margin-top: 3px;
     }
 
-    /* 안건 카드 (페이지3) */
     .agenda-group {
       margin-bottom: 22px;
     }
@@ -300,7 +294,6 @@
       margin-top: 4px;
     }
 
-    /* 폼 요소 (페이지4, 5) */
     .form-group {
       margin-bottom: 16px;
     }
@@ -382,6 +375,11 @@
       color: #fff;
     }
 
+    .btn-mail {
+      background: #14532d;
+      color: #fff;
+    }
+
     .btn-outline {
       background: #fff;
       color: var(--navy);
@@ -391,6 +389,13 @@
     .btn-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-top: 10px;
     }
@@ -410,7 +415,27 @@
       line-height: 1.6;
     }
 
-    /* ================= 위임장 문서 스타일 (샘플 이미지 기반) ================= */
+    .mail-submit-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 2px dashed #cbd5e1;
+    }
+
+    .mail-submit-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .mail-submit-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    /* 위임장 문서 스타일 */
     .proxy-preview-wrap {
       background: #e2e8f0;
       padding: 12px;
@@ -421,7 +446,7 @@
     #proxy-paper {
       background: #ffffff;
       width: 100%;
-      aspect-ratio: 1 / 1.414; /* A4 비율 */
+      aspect-ratio: 1 / 1.414;
       padding: 9% 8%;
       display: flex;
       flex-direction: column;
@@ -529,7 +554,6 @@
       margin-bottom: 2%;
     }
 
-    /* 서명 패드 */
     .sig-pad-box {
       border: 1.5px dashed #94a3b8;
       border-radius: 10px;
@@ -573,7 +597,6 @@
       cursor: pointer;
     }
 
-    /* 하단 다음 페이지 이동 버튼 */
     .next-nav {
       margin-top: 28px;
       padding-top: 16px;
@@ -606,7 +629,6 @@
   </nav>
 
   <main class="app-container">
-    <!-- 상단 공통 헤더 -->
     <header class="top-bar">
       <div class="org">한국디벨로퍼협회 (KODA)</div>
       <div class="page-badge" id="top-badge">1 / 5 개최안내</div>
@@ -798,10 +820,10 @@
     <section id="page-5" class="page">
       <h2 class="page-title">
         <span>전자 위임장 작성</span>
-        <span style="font-size:12px; color:var(--gold);">의장 위임 · 파일저장</span>
+        <span style="font-size:12px; color:var(--gold);">의장 위임 · 파일저장 · 메일발송</span>
       </h2>
 
-      <!-- 실시간 위임장 문서 미리보기 (샘플 양식 기반) -->
+      <!-- 실시간 위임장 문서 미리보기 -->
       <div class="proxy-preview-wrap">
         <div id="proxy-paper">
           <div class="proxy-title">위 임 장</div>
@@ -842,6 +864,11 @@
 
       <!-- 입력 컨트롤 -->
       <div class="form-group">
+        <label>소속 (회사명)</label>
+        <input type="text" id="proxy-company" class="form-control" placeholder="예) (주)에이치엠그룹" />
+      </div>
+
+      <div class="form-group">
         <label>위임인 직위 및 성명 (입력 시 위임장에 즉시 반영)</label>
         <div style="display:flex; gap:8px;">
           <select id="proxy-role" class="form-control" style="width:125px;" onchange="updateProxyText()">
@@ -873,7 +900,7 @@
       <!-- 파일 저장 버튼 3종 -->
       <div style="margin-top: 18px;">
         <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px;">
-          위임장 파일 저장 (저장 후 협회 카카오톡으로 전송)
+          위임장 단독 파일 저장 (카카오톡 전송용)
         </div>
         <div class="btn-grid">
           <button type="button" class="btn btn-primary btn-sm" onclick="downloadProxy('png')">PNG 저장</button>
@@ -882,8 +909,25 @@
         </div>
       </div>
 
-      <div class="notice-box">
-        • 저장된 위임장 이미지(PNG/JPG) 또는 PDF 파일을 <strong>협회 카카오톡(또는 담당자 메일)</strong>으로 보내주시면 위임 접수가 완료됩니다.
+      <!-- 맨 아래 불참·위임장 이메일 보내기 영역 -->
+      <div class="mail-submit-box">
+        <div class="mail-submit-title">✉️ 불참 통보 및 위임장 이메일 보내기</div>
+        <div class="mail-submit-sub">
+          버튼을 누르면 위임장 파일이 기기에 자동 저장되고, 불참·위임 내용이 채워진 메일 작성 창이 열립니다. 저장된 파일을 첨부해 보내 주세요.
+        </div>
+        <div class="btn-grid-2">
+          <button type="button" class="btn btn-mail btn-sm" onclick="sendAbsentWithProxy('pdf')">
+            📎 PDF 저장 + 메일 보내기
+          </button>
+          <button type="button" class="btn btn-mail btn-sm" onclick="sendAbsentWithProxy('jpg')">
+            🖼️ JPG 저장 + 메일 보내기
+          </button>
+        </div>
+      </div>
+
+      <div class="next-nav">
+        <button class="btn btn-outline" onclick="goPage(4)">← 이전 (현장 참석)</button>
+        <button class="btn btn-outline" onclick="goPage(1)">처음으로 (개최안내)</button>
       </div>
     </section>
   </main>
@@ -904,7 +948,6 @@
 
     let selectedLunch = "오찬 참석";
 
-    // 페이지 전환 (우측 견출지 & 하단 버튼)
     function goPage(num) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.index-tab').forEach(t => t.classList.remove('active'));
@@ -920,14 +963,13 @@
       }
     }
 
-    // 오찬 선택
     function selectLunch(el, val) {
       document.querySelectorAll('.radio-box').forEach(b => b.classList.remove('selected'));
       el.classList.add('selected');
       selectedLunch = val;
     }
 
-    // 페이지 4 : 참석신청 메일 자동 작성 및 호출
+    // 페이지 4 : 참석신청 메일 자동 작성
     function sendAttendanceMail() {
       const company = document.getElementById('att-company').value.trim();
       const role = document.getElementById('att-role').value;
@@ -955,8 +997,7 @@
         "감사합니다."
       ].join("\n");
 
-      const mailtoUrl = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailtoUrl;
+      window.location.href = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
 
     // 페이지 5 : 위임장 텍스트 실시간 연동
@@ -975,7 +1016,6 @@
       document.getElementById('view-date').textContent = `${y}년 ${parseInt(m, 10)}월 ${parseInt(d, 10)}일`;
     }
 
-    // 초기 날짜 세팅 (2027년 1월 기본 또는 오늘 날짜)
     (function initDate() {
       const today = new Date();
       const yyyy = today.getFullYear() < 2027 ? "2027" : String(today.getFullYear());
@@ -985,7 +1025,7 @@
       updateProxyDate();
     })();
 
-    // ================= 자필 서명 캔버스 로직 =================
+    // 자필 서명 캔버스
     const canvas = document.getElementById('sig-canvas');
     const ctx = canvas.getContext('2d');
     const signImg = document.getElementById('rendered-sign-img');
@@ -1071,27 +1111,34 @@
     canvas.addEventListener('touchmove', draw, { passive: false });
     canvas.addEventListener('touchend', endDraw, { passive: false });
 
-    // ================= 위임장 PNG / JPG / PDF 다운로드 =================
-    async function downloadProxy(type) {
+    function validateProxyInput() {
       const name = document.getElementById('proxy-name').value.trim();
-      const role = document.getElementById('proxy-role').value;
-
       if (!name) {
         alert("위임인 성명을 먼저 입력해 주세요.");
         document.getElementById('proxy-name').focus();
-        return;
+        return false;
       }
       if (!hasSigned) {
         alert("하단 서명란에 자필 서명을 해주세요.");
-        return;
+        return false;
       }
+      return true;
+    }
 
+    // 위임장 이미지/PDF 생성 및 다운로드 (저장된 파일명 반환)
+    async function downloadProxy(type) {
+      if (!validateProxyInput()) return null;
+
+      const company = document.getElementById('proxy-company').value.trim();
+      const name = document.getElementById('proxy-name').value.trim();
+      const role = document.getElementById('proxy-role').value;
       const paper = document.getElementById('proxy-paper');
-      const fileName = `제37회_이사회_위임장_${name}_${role}`;
+      const baseName = `제37회_이사회_위임장_${company ? company + '_' : ''}${name}_${role}`;
+      const fullFileName = `${baseName}.${type}`;
 
       try {
         const renderedCanvas = await html2canvas(paper, {
-          scale: 3, // 고해상도 출력
+          scale: 3,
           backgroundColor: "#ffffff",
           useCORS: true
         });
@@ -1100,7 +1147,7 @@
           const mime = type === 'png' ? 'image/png' : 'image/jpeg';
           const dataUrl = renderedCanvas.toDataURL(mime, 0.95);
           const link = document.createElement('a');
-          link.download = `${fileName}.${type}`;
+          link.download = fullFileName;
           link.href = dataUrl;
           link.click();
         } else if (type === 'pdf') {
@@ -1110,12 +1157,49 @@
           const pdfWidth = pdf.internal.pageSize.getWidth();
           const pdfHeight = (renderedCanvas.height * pdfWidth) / renderedCanvas.width;
           pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-          pdf.save(`${fileName}.pdf`);
+          pdf.save(fullFileName);
         }
+        return fullFileName;
       } catch (err) {
         alert("파일 생성 중 오류가 발생했습니다. 다시 시도해 주세요.");
         console.error(err);
+        return null;
       }
+    }
+
+    // 불참 통보 + 위임장 파일 저장 후 메일 작성창 실행
+    async function sendAbsentWithProxy(type) {
+      if (!validateProxyInput()) return;
+
+      const company = document.getElementById('proxy-company').value.trim();
+      const role = document.getElementById('proxy-role').value;
+      const name = document.getElementById('proxy-name').value.trim();
+      const dateStr = document.getElementById('view-date').textContent.replace(/\s+/g, ' ').trim();
+
+      const savedFileName = await downloadProxy(type);
+      if (!savedFileName) return;
+
+      const subject = `[제37회 이사회 불참 및 위임장 제출] ${company ? company + ' ' : ''}${name} ${role}`;
+      const body = [
+        "한국디벨로퍼협회 귀중",
+        "",
+        "2027년도 제37회 이사회에 부득이 불참하게 되어 의장에게 모든 권한을 위임하고 위임장을 제출합니다.",
+        "",
+        `■ 소 속 : ${company || "-"}`,
+        `■ 직 위 : ${role}`,
+        `■ 성 명 : ${name}`,
+        `■ 참석여부 : 불참 (의장 위임)`,
+        `■ 작성일자 : ${dateStr}`,
+        `■ 첨부파일 : ${savedFileName} (방금 저장된 파일을 첨부해 주세요)`,
+        "",
+        "감사합니다."
+      ].join("\n");
+
+      alert(`위임장 파일(${savedFileName})이 저장되었습니다.\n이어서 열리는 메일 창에 저장된 파일을 첨부해 발송해 주세요.`);
+
+      setTimeout(() => {
+        window.location.href = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }, 250);
     }
   </script>
 </body>
