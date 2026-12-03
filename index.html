@@ -17,6 +17,8 @@
       --navy-light: #1b3b69;
       --gold: #b89146;
       --gold-light: #f6efe2;
+      --kakao: #fee500;
+      --kakao-text: #191919;
       --bg: #f2f4f8;
       --card: #ffffff;
       --text: #1e293b;
@@ -347,18 +349,20 @@
 
     .btn {
       width: 100%;
-      padding: 14px 16px;
+      padding: 14px 12px;
       border: none;
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: transform 0.1s, opacity 0.2s;
+      word-break: keep-all;
+      text-align: center;
     }
 
     .btn:active {
@@ -375,8 +379,14 @@
       color: #fff;
     }
 
+    .btn-kakao {
+      background: var(--kakao);
+      color: var(--kakao-text);
+      border: 1px solid #e5ce00;
+    }
+
     .btn-mail {
-      background: #14532d;
+      background: var(--navy);
       color: #fff;
     }
 
@@ -386,18 +396,19 @@
       border: 1.5px solid var(--navy);
     }
 
-    .btn-grid {
+    /* 좌우 이원화 2열 버튼 그리드 */
+    .dual-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 10px;
-    }
-
-    .btn-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .btn-sm {
@@ -415,23 +426,23 @@
       line-height: 1.6;
     }
 
-    .mail-submit-box {
+    .submit-section {
       margin-top: 22px;
       padding-top: 18px;
       border-top: 2px dashed #cbd5e1;
     }
 
-    .mail-submit-title {
-      font-size: 14px;
+    .submit-title {
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--navy);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    .mail-submit-sub {
+    .submit-sub {
       font-size: 12.5px;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       line-height: 1.5;
     }
 
@@ -764,7 +775,7 @@
     <section id="page-4" class="page">
       <h2 class="page-title">
         <span>현장 참석 신청</span>
-        <span style="font-size:12px; color:var(--gold);">자동 메일 접수</span>
+        <span style="font-size:12px; color:var(--gold);">카톡 · 이메일 접수</span>
       </h2>
 
       <div class="form-group">
@@ -800,14 +811,23 @@
         <input type="text" id="att-note" class="form-control" placeholder="예) 12가 3456 (주차 등록용)" />
       </div>
 
-      <button class="btn btn-gold" onclick="sendAttendanceMail()">
-        ✉️ 참석신청 메일 자동작성 및 보내기
-      </button>
+      <!-- 좌우 이원화 전송 버튼 -->
+      <div class="submit-section">
+        <div class="submit-title">참석 신청 내용 보내기</div>
+        <div class="submit-sub">편하신 방법을 선택해 협회로 참석 내용을 보내주세요.</div>
+        <div class="dual-btn-grid">
+          <button type="button" class="btn btn-kakao" onclick="sendAttendanceKakao()">
+            💬 카톡으로 보내기
+          </button>
+          <button type="button" class="btn btn-mail" onclick="sendAttendanceMail()">
+            ✉️ 이메일로 보내기
+          </button>
+        </div>
+      </div>
 
       <div class="notice-box">
-        <strong>안내사항</strong><br>
-        • 위 버튼을 누르시면 협회 담당자 메일주소와 참석 정보가 자동으로 입력된 메일 작성 화면이 열립니다. <strong>[보내기]</strong> 버튼만 눌러주시면 접수가 완료됩니다.<br>
-        • 현장에 참석하지 못하시는 경우 아래 버튼을 눌러 <strong>위임장</strong>을 작성해 주세요.
+        • <strong>카톡으로 보내기</strong> : 모바일에서는 카카오톡 공유 창이 바로 열리며, PC에서는 참석 내용이 자동 복사되어 채팅방에 붙여넣기 하실 수 있습니다.<br>
+        • <strong>이메일로 보내기</strong> : 협회 수신 메일주소와 참석 정보가 자동 입력된 메일 창이 열립니다.
       </div>
 
       <div class="next-nav">
@@ -820,7 +840,7 @@
     <section id="page-5" class="page">
       <h2 class="page-title">
         <span>전자 위임장 작성</span>
-        <span style="font-size:12px; color:var(--gold);">의장 위임 · 파일저장 · 메일발송</span>
+        <span style="font-size:12px; color:var(--gold);">의장 위임 · 카톡/메일 제출</span>
       </h2>
 
       <!-- 실시간 위임장 문서 미리보기 -->
@@ -897,32 +917,37 @@
         </div>
       </div>
 
-      <!-- 파일 저장 버튼 3종 -->
-      <div style="margin-top: 18px;">
+      <!-- 위임장 파일 단독 저장 버튼 3종 -->
+      <div style="margin-top: 16px;">
         <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px;">
-          위임장 단독 파일 저장 (카카오톡 전송용)
+          위임장 파일 개별 저장 (보관용)
         </div>
-        <div class="btn-grid">
-          <button type="button" class="btn btn-primary btn-sm" onclick="downloadProxy('png')">PNG 저장</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="downloadProxy('jpg')">JPG 저장</button>
-          <button type="button" class="btn btn-gold btn-sm" onclick="downloadProxy('pdf')">PDF 저장</button>
+        <div class="btn-grid-3">
+          <button type="button" class="btn btn-outline btn-sm" onclick="downloadProxy('png')">PNG 저장</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="downloadProxy('jpg')">JPG 저장</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="downloadProxy('pdf')">PDF 저장</button>
         </div>
       </div>
 
-      <!-- 맨 아래 불참·위임장 이메일 보내기 영역 -->
-      <div class="mail-submit-box">
-        <div class="mail-submit-title">✉️ 불참 통보 및 위임장 이메일 보내기</div>
-        <div class="mail-submit-sub">
-          버튼을 누르면 위임장 파일이 기기에 자동 저장되고, 불참·위임 내용이 채워진 메일 작성 창이 열립니다. 저장된 파일을 첨부해 보내 주세요.
+      <!-- 좌우 이원화 불참/위임장 제출 영역 -->
+      <div class="submit-section">
+        <div class="submit-title">불참 통보 및 위임장 보내기</div>
+        <div class="submit-sub">
+          카톡 또는 이메일 중 편하신 방법으로 위임장을 제출해 주세요.
         </div>
-        <div class="btn-grid-2">
-          <button type="button" class="btn btn-mail btn-sm" onclick="sendAbsentWithProxy('pdf')">
-            📎 PDF 저장 + 메일 보내기
+        <div class="dual-btn-grid">
+          <button type="button" class="btn btn-kakao" onclick="sendAbsentKakao()">
+            💬 카톡으로 보내기
           </button>
-          <button type="button" class="btn btn-mail btn-sm" onclick="sendAbsentWithProxy('jpg')">
-            🖼️ JPG 저장 + 메일 보내기
+          <button type="button" class="btn btn-mail" onclick="sendAbsentWithProxy('pdf')">
+            ✉️ 이메일로 보내기
           </button>
         </div>
+      </div>
+
+      <div class="notice-box">
+        • <strong>카톡으로 보내기</strong> : 모바일에서는 서명된 <strong>위임장 이미지와 불참 내용이 카카오톡 공유 창으로 바로 전달</strong>됩니다. (PC에서는 위임장 JPG 자동 저장 + 안내 문구 자동 복사)<br>
+        • <strong>이메일로 보내기</strong> : 위임장 PDF가 자동 저장된 후 메일 작성 창이 열립니다. 저장된 파일을 첨부해 발송해 주세요.
       </div>
 
       <div class="next-nav">
@@ -969,8 +994,24 @@
       selectedLunch = val;
     }
 
-    // 페이지 4 : 참석신청 메일 자동 작성
-    function sendAttendanceMail() {
+    // 클립보드 복사 유틸 (PC 환경 대비)
+    async function copyTextFallback(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      }
+    }
+
+    // ==================== 페이지 4 : 현장 참석 발송 ====================
+    function getAttendanceMessage() {
       const company = document.getElementById('att-company').value.trim();
       const role = document.getElementById('att-role').value;
       const name = document.getElementById('att-name').value.trim();
@@ -979,28 +1020,55 @@
       if (!name) {
         alert("성명을 입력해 주세요.");
         document.getElementById('att-name').focus();
-        return;
+        return null;
       }
 
       const subject = `[제37회 이사회 현장참석 신청] ${company ? company + ' ' : ''}${name} ${role}`;
       const body = [
-        "한국디벨로퍼협회 귀중",
-        "",
-        "2027년도 제37회 이사회 현장 참석을 아래와 같이 신청합니다.",
+        "[한국디벨로퍼협회 제37회 이사회 현장참석 신청]",
         "",
         `■ 소 속 : ${company || "-"}`,
         `■ 직 위 : ${role}`,
         `■ 성 명 : ${name}`,
         `■ 오찬여부 : ${selectedLunch}`,
-        `■ 비고(차량번호 등) : ${note || "-"}`,
-        "",
-        "감사합니다."
+        `■ 비고(차량번호 등) : ${note || "-"}`
       ].join("\n");
 
-      window.location.href = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      return { subject, body };
     }
 
-    // 페이지 5 : 위임장 텍스트 실시간 연동
+    // 페이지 4 - 왼쪽 : 카톡으로 보내기
+    async function sendAttendanceKakao() {
+      const data = getAttendanceMessage();
+      if (!data) return;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: data.subject,
+            text: data.body
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return; // 사용자가 공유창 닫은 경우
+        }
+      }
+
+      // PC 브라우저 등 Web Share 미지원 환경
+      await copyTextFallback(data.body);
+      alert("참석 신청 내용이 복사되었습니다.\n협회 카카오톡 채팅방에 붙여넣기(Ctrl+V)하여 보내주세요.");
+    }
+
+    // 페이지 4 - 오른쪽 : 이메일로 보내기
+    function sendAttendanceMail() {
+      const data = getAttendanceMessage();
+      if (!data) return;
+
+      const mailBody = `한국디벨로퍼협회 귀중\n\n2027년도 제37회 이사회 현장 참석을 아래와 같이 신청합니다.\n\n${data.body}\n\n감사합니다.`;
+      window.location.href = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(mailBody)}`;
+    }
+
+    // ==================== 페이지 5 : 위임장 및 불참 발송 ====================
     function updateProxyText() {
       const role = document.getElementById('proxy-role').value;
       const name = document.getElementById('proxy-name').value.trim();
@@ -1125,23 +1193,28 @@
       return true;
     }
 
-    // 위임장 이미지/PDF 생성 및 다운로드 (저장된 파일명 반환)
+    // 위임장 캡처 캔버스 생성
+    async function renderProxyCanvas() {
+      const paper = document.getElementById('proxy-paper');
+      return await html2canvas(paper, {
+        scale: 3,
+        backgroundColor: "#ffffff",
+        useCORS: true
+      });
+    }
+
+    // 위임장 파일 다운로드
     async function downloadProxy(type) {
       if (!validateProxyInput()) return null;
 
       const company = document.getElementById('proxy-company').value.trim();
       const name = document.getElementById('proxy-name').value.trim();
       const role = document.getElementById('proxy-role').value;
-      const paper = document.getElementById('proxy-paper');
       const baseName = `제37회_이사회_위임장_${company ? company + '_' : ''}${name}_${role}`;
       const fullFileName = `${baseName}.${type}`;
 
       try {
-        const renderedCanvas = await html2canvas(paper, {
-          scale: 3,
-          backgroundColor: "#ffffff",
-          useCORS: true
-        });
+        const renderedCanvas = await renderProxyCanvas();
 
         if (type === 'png' || type === 'jpg') {
           const mime = type === 'png' ? 'image/png' : 'image/jpeg';
@@ -1167,7 +1240,73 @@
       }
     }
 
-    // 불참 통보 + 위임장 파일 저장 후 메일 작성창 실행
+    // 페이지 5 - 왼쪽 : 카톡으로 보내기 (위임장 이미지 파일 + 불참 내용 동시 공유)
+    async function sendAbsentKakao() {
+      if (!validateProxyInput()) return;
+
+      const company = document.getElementById('proxy-company').value.trim();
+      const role = document.getElementById('proxy-role').value;
+      const name = document.getElementById('proxy-name').value.trim();
+      const dateStr = document.getElementById('view-date').textContent.replace(/\s+/g, ' ').trim();
+      const fileName = `제37회_이사회_위임장_${company ? company + '_' : ''}${name}_${role}.jpg`;
+
+      const subject = `[제37회 이사회 불참 및 위임장 제출] ${company ? company + ' ' : ''}${name} ${role}`;
+      const textMsg = [
+        "[한국디벨로퍼협회 제37회 이사회 불참 및 위임장 제출]",
+        "",
+        `■ 소 속 : ${company || "-"}`,
+        `■ 직 위 : ${role}`,
+        `■ 성 명 : ${name}`,
+        `■ 참석여부 : 불참 (의장 위임)`,
+        `■ 작성일자 : ${dateStr}`
+      ].join("\n");
+
+      try {
+        const renderedCanvas = await renderProxyCanvas();
+        const blob = await new Promise(resolve => renderedCanvas.toBlob(resolve, 'image/jpeg', 0.95));
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+
+        // 모바일 기기에서 파일 포함 공유(카카오톡 이미지+텍스트 동시 전송) 지원 시
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: subject,
+            text: textMsg,
+            files: [file]
+          });
+          return;
+        }
+
+        // 파일 공유 미지원 모바일 브라우저인 경우 텍스트 공유 + 이미지 자동 저장
+        if (navigator.share) {
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = renderedCanvas.toDataURL('image/jpeg', 0.95);
+          link.click();
+
+          await navigator.share({
+            title: subject,
+            text: textMsg
+          });
+          return;
+        }
+
+        // PC 환경: 위임장 JPG 자동 저장 + 텍스트 클립보드 복사
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = renderedCanvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+
+        await copyTextFallback(textMsg);
+        alert(`위임장 이미지(${fileName})가 저장되고 안내 문구가 복사되었습니다.\n협회 카카오톡 채팅방에 문구 붙여넣기(Ctrl+V) 및 위임장 이미지를 첨부해 보내주세요.`);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          alert("공유 처리 중 오류가 발생했습니다. 상단 JPG 저장 버튼을 이용해 주세요.");
+          console.error(err);
+        }
+      }
+    }
+
+    // 페이지 5 - 오른쪽 : 이메일로 보내기
     async function sendAbsentWithProxy(type) {
       if (!validateProxyInput()) return;
 
