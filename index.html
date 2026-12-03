@@ -1,554 +1,203 @@
-
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>우리집 가계부</title>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>IRON OFFROAD RACING</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg:#f5f6f8; --card:#fff; --text:#252a32;
-  --sub:#858d99; --line:#e9ebef; --blue:#477ee8;
-  --red:#e66c72; --green:#32a783;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,"Noto Sans KR",sans-serif}
-header{background:#fff;border-bottom:1px solid var(--line);
-  padding:20px max(18px,calc((100% - 1100px)/2))}
-.header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-h1{font-size:22px;margin:0;font-weight:800}
-h2{font-size:17px;margin:0 0 15px}
-main{max-width:1100px;margin:25px auto;padding:0 16px}
-.card{background:var(--card);border:1px solid var(--line);
-  border-radius:16px;padding:20px;margin-bottom:16px}
-.month{display:flex;align-items:center;justify-content:center;gap:18px;
-  margin-bottom:18px}
-.month button{border:0;background:#f1f3f6;border-radius:9px;
-  padding:8px 14px;font-size:18px;cursor:pointer}
-.month strong{font-size:19px}
-.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat{background:#f8f9fb;border-radius:12px;padding:16px}
-.stat span{font-size:12px;color:var(--sub)}
-.stat strong{display:block;font-size:21px;margin-top:8px}
-.blue{color:var(--blue)} .red{color:var(--red)}
-.green{color:var(--green)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-input,select,button{font:inherit}
-input,select{width:100%;padding:12px;border:1px solid #dfe3e9;
-  border-radius:9px;background:#fff;min-width:0}
-label{font-size:12px;color:var(--sub);display:block;margin:0 0 6px}
-.field{margin-bottom:12px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button.primary{background:var(--blue);color:white;border:0;
-  padding:12px 18px;border-radius:9px;font-weight:700;cursor:pointer}
-button.secondary{background:#f0f2f5;color:#444;border:0;
-  padding:10px 14px;border-radius:9px;cursor:pointer}
-button.danger{background:#fff0f0;color:#d55;border:0;
-  padding:7px 10px;border-radius:7px;cursor:pointer}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:12px 8px;border-bottom:1px solid var(--line);
-  text-align:left}
-th{color:var(--sub);font-weight:500}
-td.amount{text-align:right;font-weight:700;white-space:nowrap}
-td:last-child{text-align:right}
-.badge{display:inline-block;padding:4px 7px;border-radius:6px;
-  background:#f0f2f5;font-size:11px}
-.muted{color:var(--sub);font-size:12px}
-.account-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.account{padding:13px;background:#f8f9fb;border-radius:10px}
-.account small{color:var(--sub)}
-.account strong{display:block;margin-top:6px}
-.empty{text-align:center;padding:30px;color:var(--sub)}
-#status{font-size:12px;color:var(--sub);margin-top:10px}
-#settings{display:none}
-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-@media(max-width:700px){
- main{margin:15px auto}
- .grid{grid-template-columns:1fr}
- .summary{gap:7px}
- .stat{padding:12px 9px}
- .stat strong{font-size:16px}
- .account-list{grid-template-columns:1fr}
- table{font-size:12px}
- th,td{padding:10px 5px}
- .hide-mobile{display:none}
-}
-</style>
-</head>
-<body>
-
-<header>
- <div class="header">
-  <div>
-   <h1>우리집 가계부</h1>
-   <div class="muted">OUR FAMILY · HOUSEHOLD ACCOUNT BOOK</div>
-  </div>
-  <div class="actions">
-   <button class="secondary" onclick="toggleSettings()">GitHub 연결</button>
-  </div>
- </div>
-</header>
-
-<main>
- <section class="card" id="settings">
-  <h2>GitHub 저장소 연결</h2>
-  <p class="muted">
-   두 분이 같은 비공개 저장소를 사용해야 합니다.
-   각자 본인의 GitHub 토큰을 입력하세요.
-  </p>
-  <div class="field">
-   <label>GitHub 사용자명 (저장소 소유자)</label>
-   <input id="owner" placeholder="예: kodanew">
-  </div>
-  <div class="field">
-   <label>저장소 이름</label>
-   <input id="repo" placeholder="예: family-budget">
-  </div>
-  <div class="field">
-   <label>브랜치</label>
-   <input id="branch" value="main">
-  </div>
-  <div class="field">
-   <label>GitHub Fine-grained Personal Access Token</label>
-   <input id="token" type="password" placeholder="github_pat_...">
-  </div>
-  <div class="actions">
-   <button class="primary" onclick="connectGitHub()">연결 및 데이터 불러오기</button>
-   <button class="secondary" onclick="disconnectGitHub()">연결 해제</button>
-  </div>
-  <div id="status"></div>
-  <p class="muted">
-   토큰은 이 브라우저의 세션에만 보관됩니다.
-   HTML에 토큰을 직접 입력하지 마세요.
-  </p>
- </section>
-
- <div class="month">
-  <button onclick="moveMonth(-1)">‹</button>
-  <strong id="monthLabel"></strong>
-  <button onclick="moveMonth(1)">›</button>
- </div>
-
- <section class="card">
-  <div class="summary">
-   <div class="stat">
-    <span>이번 달 수입</span>
-    <strong class="blue" id="income">0원</strong>
-   </div>
-   <div class="stat">
-    <span>이번 달 지출</span>
-    <strong class="red" id="expense">0원</strong>
-   </div>
-   <div class="stat">
-    <span>이번 달 수지</span>
-    <strong id="balance">0원</strong>
-   </div>
-  </div>
- </section>
-
- <section class="card">
-  <h2>은행 계좌 현황</h2>
-  <div class="account-list" id="accounts"></div>
-  <p class="muted">초기 잔액을 기준으로 은행 계좌의 입출금 내역을 반영합니다.</p>
- </section>
-
- <div class="grid">
-  <section class="card">
-   <h2>거래 입력</h2>
-   <div class="field">
-    <label>거래 구분</label>
-    <select id="type">
-     <option value="expense">지출</option>
-     <option value="income">수입</option>
-     <option value="card_payment">카드대금 출금</option>
-    </select>
-   </div>
-   <div class="field">
-    <label>날짜</label>
-    <input type="date" id="date">
-   </div>
-   <div class="field">
-    <label>금액</label>
-    <input type="number" id="amount" placeholder="금액 입력" min="0">
-   </div>
-   <div class="field">
-    <label>사용처 / 거래 내용</label>
-    <input id="place" placeholder="예: 마트, 식비, 급여">
-   </div>
-   <div class="row">
-    <div class="field">
-     <label>결제수단</label>
-     <select id="method">
-      <option>삼성카드</option>
-      <option>하나카드</option>
-      <option>현대카드</option>
-      <option>하머니</option>
-      <option>현금</option>
-      <option>우리은행</option>
-      <option>하나은행</option>
-      <option>신한은행</option>
-     </select>
-    </div>
-    <div class="field">
-     <label>입력자</label>
-     <select id="writer">
-      <option>남편</option>
-      <option>배우자</option>
-     </select>
-    </div>
-   </div>
-   <div class="field">
-    <label>메모</label>
-    <input id="memo" placeholder="선택 사항">
-   </div>
-   <button class="primary" style="width:100%" onclick="addTransaction()">거래 저장</button>
-  </section>
-
-  <section class="card">
-   <h2>정기 지출 불러오기</h2>
-   <p class="muted">
-    선택한 달의 정기 지출 예정 내역을 거래 목록에 추가합니다.
-    실제 금액과 결제 여부를 확인해 주세요.
-   </p>
-   <div class="field">
-    <label>적용 월</label>
-    <input type="month" id="fixedMonth">
-   </div>
-   <button class="primary" style="width:100%" onclick="loadFixed()">이번 달 정기 지출 불러오기</button>
-   <hr>
-   <h2>데이터 관리</h2>
-   <div class="actions">
-    <button class="secondary" onclick="syncData()">GitHub 새로고침</button>
-    <button class="secondary" onclick="exportData()">백업 다운로드</button>
-   </div>
-   <div id="syncStatus" class="muted" style="margin-top:12px">
-    GitHub 연결 후 데이터를 동기화할 수 있습니다.
-   </div>
-  </section>
- </div>
-
- <section class="card">
-  <h2>거래 내역</h2>
-  <div style="overflow-x:auto">
-   <table>
-    <thead>
-     <tr>
-      <th>날짜</th><th>구분</th><th>사용처</th>
-      <th class="hide-mobile">결제수단</th>
-      <th>금액</th><th></th>
-     </tr>
-    </thead>
-    <tbody id="transactions"></tbody>
-   </table>
-  </div>
- </section>
-</main>
-
+html,body{margin:0;height:100%;background:#0d0d0d;overflow:hidden;touch-action:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;width:min(100vw,160vh);height:min(62.5vw,100vh);background:#000}
+#t{position:fixed;bottom:10px;left:0;right:0;display:none;justify-content:space-between;padding:0 14px}
+#t div{display:flex;gap:10px}
+#t button{width:64px;height:64px;border-radius:50%;border:2px solid #fff8;background:#0006;color:#fff;font:bold 20px sans-serif}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="t"><div><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div><div><button data-k="ArrowDown">■</button><button data-k="Space">N</button></div></div>
 <script>
-const DATA_PATH = "data/family-data.json";
+const W=640,H=400,SX=.66,SY=.455,OY=24,HW=48,WH=9,LAPS=4;
+const cv=document.getElementById('c'),g=cv.getContext('2d');cv.width=W;cv.height=H;
+const P=(x,y,z=0)=>[x*SX,y*SY+OY-z];
+const FONT='"Press Start 2P",monospace';
 
-const INITIAL_DATA = {
-  accounts: {
-    "우리은행": 82512,
-    "하나은행": 3538235,
-    "신한은행": 6400000
-  },
-  transactions: [],
-  fixed: [
-    {day:1, amount:1100, place:"아파트 현관 출입문", method:"하나카드"},
-    {day:11, amount:31003, place:"휴대폰", method:"하나카드"},
-    {day:12, amount:27000, place:"넷플릭스", method:"하나카드"},
-    {day:21, amount:31400, place:"정수기", method:"하나카드"},
-    {day:21, amount:35200, place:"SK브로드밴드", method:"하나카드"},
-    {day:25, amount:7890, place:"쿠팡구독", method:"하나카드"},
-    {day:27, amount:400000, place:"관리비(예상)", method:"하나카드"},
-    {day:1, amount:20000, place:"우리은행 청약", method:"우리은행"},
-    {day:15, amount:57915, place:"KB보험", method:"우리은행"},
-    {day:15, amount:22770, place:"우체국보험", method:"우리은행"},
-    {day:15, amount:59193, place:"흥국화재보험", method:"우리은행"},
-    {day:29, amount:50000, place:"아기청약", method:"우리은행"},
-    {day:1, amount:550000, place:"생활비", method:"하나은행"},
-    {day:1, amount:100000, place:"하나적금", method:"하나은행"},
-    {day:7, amount:1767262, place:"은행대출", method:"하나은행"},
-    {day:13, amount:31000, place:"삼성화재보험", method:"하나은행"},
-    {day:20, amount:385000, place:"변호사비용", method:"하나은행"}
-  ]
-};
+/* ---------- track (closed Catmull-Rom spline) ---------- */
+const PTS=[[200,150],[480,100],[780,130],[860,260],[720,340],[560,300],[430,380],[560,470],[800,500],[860,640],[700,770],[420,720],[250,780],[110,640],[130,460],[260,400],[120,300]];
+const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+const S=[],n0=PTS.length;
+for(let i=0;i<n0;i++){const a=PTS[(i+n0-1)%n0],b=PTS[i],c=PTS[(i+1)%n0],d=PTS[(i+2)%n0];
+  for(let k=0;k<20;k++){const t=k/20;S.push({x:cr(a[0],b[0],c[0],d[0],t),y:cr(a[1],b[1],c[1],d[1],t)})}}
+const N=S.length;
+S.forEach((s,i)=>{const a=S[(i+1)%N],b=S[(i+N-1)%N],dx=a.x-b.x,dy=a.y-b.y,l=Math.hypot(dx,dy);
+  s.tx=dx/l;s.ty=dy/l;s.nx=-s.ty;s.ny=s.tx;s.a=Math.atan2(dy,dx)});
+const EDGE=[1,-1].map(sg=>S.map(s=>({x:s.x+s.nx*HW*sg,y:s.y+s.ny*HW*sg})));
+const walls=[];
+EDGE.forEach(E=>E.forEach((A,i)=>{const B=E[(i+1)%N];walls.push({A,B,y:(A.y+B.y)/2,c:(i>>1)%2})}));
+walls.sort((a,b)=>a.y-b.y);
+const PU=[{i:70,o:-14,rx:44,ry:26},{i:170,o:16,rx:44,ry:26},{i:262,o:-10,rx:44,ry:26}];
+const BU=[{i:30},{i:120},{i:215},{i:300}];
+const PKI=[[50,-18],[100,20],[150,-20],[200,18],[250,-18],[320,10]];
 
-let data = structuredClone(INITIAL_DATA);
-let currentMonth = new Date().toISOString().slice(0,7);
-let fileSha = null;
-let busy = false;
+/* ---------- ground layer (pre-rendered, tire marks drawn onto it) ---------- */
+const gr=document.createElement('canvas');gr.width=W;gr.height=H;const G=gr.getContext('2d');
+function frame(s,o,fn){G.save();G.translate(s.x+s.nx*o,s.y+s.ny*o);G.rotate(s.a);fn();G.restore()}
+function ell(rx,ry,col){G.fillStyle=col;G.beginPath();G.ellipse(0,0,rx,ry,0,0,7);G.fill()}
+function buildGround(){
+  G.setTransform(1,0,0,1,0,0);G.fillStyle='#8a4a1c';G.fillRect(0,0,W,H);
+  G.setTransform(SX,0,0,SY,0,OY);G.lineJoin=G.lineCap='round';
+  const path=()=>{G.beginPath();S.forEach((p,i)=>i?G.lineTo(p.x,p.y):G.moveTo(p.x,p.y));G.closePath()};
+  path();G.strokeStyle='#6a3512';G.lineWidth=HW*2+30;G.stroke();
+  path();G.strokeStyle='#b87433';G.lineWidth=HW*2;G.stroke();
+  path();G.strokeStyle='#c98a47';G.lineWidth=HW;G.stroke();
+  PU.forEach(p=>frame(S[p.i],p.o,()=>{ell(p.rx+4,p.ry+4,'#7a4a20');ell(p.rx,p.ry,'#2f55b8');ell(p.rx*.7,p.ry*.6,'#4a78e0');ell(p.rx*.3,p.ry*.25,'#8fb4ff')}));
+  BU.forEach(b=>frame(S[b.i],0,()=>{ell(16,HW*.9,'#6a3512');G.translate(-2,-2);ell(13,HW*.85,'#dba662')}));
+  frame(S[0],0,()=>{for(let r=0;r<2;r++)for(let k=0;k<12;k++){G.fillStyle=(r+k)%2?'#fff':'#111';G.fillRect(-6+r*6,-HW+k*HW/6,6,HW/6)}});
+  G.setTransform(SX,0,0,SY,0,OY);G.font='italic 900 46px Arial Black,Arial';G.lineWidth=5;G.lineJoin='round';
+  [['IRON',640],['OFFROAD',690]].forEach(([t,y])=>{G.strokeStyle='#fff';G.strokeText(t,445,y-30);G.fillStyle='#d8202c';G.fillText(t,445,y-30)});
+  G.setTransform(1,0,0,1,0,0);
+  for(let i=0;i<14000;i++){G.fillStyle=Math.random()<.5?'rgba(50,20,4,.28)':'rgba(255,205,130,.2)';G.fillRect(Math.random()*W|0,Math.random()*H|0,1,1)}
+}
+buildGround();
 
-const $ = id => document.getElementById(id);
-const money = n => Number(n||0).toLocaleString("ko-KR")+"원";
+/* ---------- cars ---------- */
+const COL=[['#e8352a','#8f1a12'],['#f2d625','#8f7c08'],['#3b66ec','#1b2e88'],['#38b64d','#17642a']];
+const BASE=[1,.93,.96,.9];
+let cars=[],pk=[],parts=[],mode='title',cd=0,raceT=0,time=0,finN=0;
+function mk(i){const slot=(i+2)%4,k=(N-5-(slot>>1)*5+N)%N,s=S[k],o=(slot%2?1:-1)*20;
+  return{i,x:s.x+s.nx*o,y:s.y+s.ny*o,a:s.a,vx:0,vy:0,z:0,vz:0,idx:k,pi:k,lap:0,nitro:2,boost:0,col:COL[i],base:BASE[i],mx:BASE[i],off:o,ph:i*2.1,fin:0}}
+function reset(){cars=[0,1,2,3].map(mk);pk=PKI.map(([i,o])=>({x:S[i].x+S[i].nx*o,y:S[i].y+S[i].ny*o,on:1,t:0}));parts=[];cd=200;raceT=0;finN=0}
+reset();
+const prog=c=>c.lap*N+c.idx;
+const rank=()=>[...cars].sort((a,b)=>(b.fin?1e9-b.fin:prog(b))-(a.fin?1e9-a.fin:prog(a)));
+const rel=(c,s,o)=>{const dx=c.x-s.x-s.nx*o,dy=c.y-s.y-s.ny*o;return[dx*s.tx+dy*s.ty,dx*s.nx+dy*s.ny]};
+const dust=(c,n,col='190,140,80')=>{for(let i=0;i<n;i++)parts.push({x:c.x,y:c.y,z:c.z+2,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4,vz:Math.random()*.7+.2,l:28,col})};
 
-function config(){
- return {
-  owner:$("owner").value.trim(),
-  repo:$("repo").value.trim(),
-  branch:$("branch").value.trim() || "main",
-  token:$("token").value.trim()
- };
-}
-function savedConfig(){
- return {
-  owner:localStorage.getItem("fb_owner")||"",
-  repo:localStorage.getItem("fb_repo")||"",
-  branch:localStorage.getItem("fb_branch")||"main"
- };
-}
-function token(){return sessionStorage.getItem("fb_token")||""}
-function toggleSettings(){
- const s=$("settings");
- s.style.display=s.style.display==="block"?"none":"block";
-}
-function setStatus(msg){$("status").textContent=msg}
-function setSync(msg){$("syncStatus").textContent=msg}
-
-function apiUrl(){
- const c=savedConfig();
- return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${DATA_PATH}`;
-}
-async function githubRequest(method,body){
- const c=savedConfig();
- const response=await fetch(apiUrl(),{
-  method,
-  headers:{
-   "Accept":"application/vnd.github+json",
-   "Authorization":"Bearer "+token(),
-   "X-GitHub-Api-Version":"2022-11-28",
-   "Content-Type":"application/json"
-  },
-  body:body?JSON.stringify(body):undefined
- });
- const result=await response.json();
- if(!response.ok) throw new Error(result.message||"GitHub 요청 실패");
- return result;
-}
-function decodeBase64(str){
- const bytes=Uint8Array.from(atob(str.replace(/\n/g,"")),c=>c.charCodeAt(0));
- return new TextDecoder().decode(bytes);
-}
-function encodeBase64(str){
- const bytes=new TextEncoder().encode(str);
- let binary="";
- bytes.forEach(b=>binary+=String.fromCharCode(b));
- return btoa(binary);
-}
-
-async function connectGitHub(){
- const c=config();
- if(!c.owner||!c.repo||!c.token){
-  setStatus("사용자명, 저장소명, 토큰을 모두 입력해 주세요.");
-  return;
- }
- localStorage.setItem("fb_owner",c.owner);
- localStorage.setItem("fb_repo",c.repo);
- localStorage.setItem("fb_branch",c.branch);
- sessionStorage.setItem("fb_token",c.token);
- try{
-  setStatus("GitHub 연결 중...");
-  await syncData();
-  setStatus("GitHub 연결 성공!");
-  $("settings").style.display="none";
- }catch(e){
-  setStatus("연결 실패: "+e.message);
- }
-}
-function disconnectGitHub(){
- sessionStorage.removeItem("fb_token");
- $("token").value="";
- setStatus("이 브라우저의 GitHub 인증이 해제되었습니다.");
-}
-async function syncData(){
- if(!token()) throw new Error("먼저 GitHub 연결을 해주세요.");
- setSync("GitHub 데이터 불러오는 중...");
- try{
-  const result=await githubRequest("GET");
-  fileSha=result.sha;
-  data=JSON.parse(decodeBase64(result.content));
-  render();
-  setSync("동기화 완료 · "+new Date().toLocaleTimeString());
- }catch(e){
-  if(e.message.includes("Not Found")){
-   fileSha=null;
-   data=structuredClone(INITIAL_DATA);
-   await saveData();
-   render();
-   setSync("새 가계부 데이터 파일을 생성했습니다.");
-  }else{
-   setSync("불러오기 실패: "+e.message);
-   throw e;
+/* ---------- physics ---------- */
+function drive(c,th,st,nb){
+  if(c.z>0){c.vz-=.12;c.z+=c.vz;if(c.z<=0){c.z=0;c.vz=0;dust(c,10)}}
+  else{
+    if(nb&&c.nitro>0&&c.boost<=0){c.nitro--;c.boost=80}
+    let fx=Math.cos(c.a),fy=Math.sin(c.a),vF=c.vx*fx+c.vy*fy;
+    c.a+=st*.056*Math.max(-1,Math.min(1,vF/1.6));
+    fx=Math.cos(c.a);fy=Math.sin(c.a);
+    vF=c.vx*fx+c.vy*fy;let vL=-c.vx*fy+c.vy*fx;
+    const bo=c.boost>0,mv=3.1*c.mx*(bo?1.35:1);
+    if(th>0){if(vF<mv)vF+=(bo?.16:.07)*th}else if(th<0)vF+=th*.09;
+    vF*=.992;vL*=.92;
+    c.vx=fx*vF-fy*vL;c.vy=fy*vF+fx*vL;
+    if(Math.hypot(c.vx,c.vy)>1.3&&Math.random()<.4)dust(c,1);
+    if(Math.hypot(c.vx,c.vy)>.8){const ca=Math.cos(c.a),sa=Math.sin(c.a);
+      for(const v of[-8,8]){const p=P(c.x-10*ca-v*sa,c.y-10*sa+v*ca);G.fillStyle='rgba(45,18,4,.3)';G.fillRect(p[0],p[1],1,1)}}
   }
- }
+  if(c.boost>0){c.boost--;if(c.z<=0){const ca=Math.cos(c.a),sa=Math.sin(c.a);parts.push({x:c.x-14*ca,y:c.y-14*sa,z:3,vx:-ca,vy:-sa,vz:.1,l:14,col:'255,'+(120+Math.random()*100|0)+',30'})}}
+  c.x+=c.vx;c.y+=c.vy;
+  /* track position + walls */
+  let best=1e9,bi=c.idx;
+  for(let k=-12;k<=12;k++){const i=(c.idx+k+N)%N,dx=c.x-S[i].x,dy=c.y-S[i].y,d=dx*dx+dy*dy;if(d<best){best=d;bi=i}}
+  c.pi=c.idx;c.idx=bi;
+  if(c.pi>N*.75&&bi<N*.25){c.lap++;if(c.lap>LAPS&&!c.fin){c.fin=++finN;if(c.i===0)mode='done'}}
+  else if(c.pi<N*.25&&bi>N*.75&&c.lap>0)c.lap--;
+  const s=S[bi],lat=(c.x-s.x)*s.nx+(c.y-s.y)*s.ny,e=Math.abs(lat)-(HW-9);
+  if(e>0){const sg=Math.sign(lat),nx=s.nx*sg,ny=s.ny*sg;c.x-=nx*e;c.y-=ny*e;
+    const vn=c.vx*nx+c.vy*ny;if(vn>0){c.vx-=nx*vn*1.5;c.vy-=ny*vn*1.5;c.vx*=.94;c.vy*=.94;if(vn>.8)dust(c,6,'230,230,230')}}
+  /* puddles, bumps, pickups */
+  if(c.z<=0){
+    for(const p of PU){const d=rel(c,S[p.i],p.o);if((d[0]/p.rx)**2+(d[1]/p.ry)**2<1){c.vx*=.965;c.vy*=.965;if(Math.random()<.5)dust(c,1,'110,150,230')}}
+    for(const b of BU){const d=rel(c,S[b.i],0),v=Math.hypot(c.vx,c.vy);if(Math.abs(d[0])<9&&v>1.2){c.z=.01;c.vz=.7+v*.28}}
+  }
+  for(const p of pk)if(p.on&&Math.hypot(p.x-c.x,p.y-c.y)<16){p.on=0;p.t=600;c.nitro=Math.min(9,c.nitro+1)}
 }
-async function saveData(){
- if(!token()) throw new Error("GitHub 연결이 필요합니다.");
- if(busy) throw new Error("다른 저장 작업이 진행 중입니다.");
- busy=true;
- try{
-  // 최신 SHA를 확인해 다른 기기의 저장과 충돌할 가능성을 줄입니다.
-  let latestSha=null;
-  try{
-   const latest=await githubRequest("GET");
-   latestSha=latest.sha;
-  }catch(e){
-   if(!e.message.includes("Not Found")) throw e;
+function aiCtl(c){
+  const t=S[(c.idx+9)%N],o=c.off+Math.sin(time*.012+c.ph)*12;
+  let d=Math.atan2(t.y+t.ny*o-c.y,t.x+t.nx*o-c.x)-c.a;d=Math.atan2(Math.sin(d),Math.cos(d));
+  const sp=Math.hypot(c.vx,c.vy);
+  if(c.i&&!c.fin)c.mx=c.base+Math.max(-.1,Math.min(.1,(prog(cars[0])-prog(c))/N*.5));
+  return[Math.abs(d)>.55&&sp>1.8?0:1,Math.max(-1,Math.min(1,d*2.2)),Math.abs(d)<.15&&c.nitro>0&&Math.random()<.004]
+}
+const keys={},TOUCH='ontouchstart' in window||navigator.maxTouchPoints>0;
+function playerCtl(){
+  const gas=keys.ArrowUp||keys.KeyW||(TOUCH&&!keys.ArrowDown),br=keys.ArrowDown||keys.KeyS;
+  return[(gas?1:0)-(br&&!TOUCH?1:0)-(TOUCH&&keys.ArrowDown?1:0),((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0),keys.Space||keys.ShiftLeft||keys.KeyN]
+}
+function tick(){
+  time++;
+  if(mode==='count'){if(--cd<=0)mode='race'}
+  if(mode==='race'||mode==='done'){
+    raceT++;
+    cars.forEach(c=>{const k=(c.i===0&&!c.fin)?playerCtl():aiCtl(c);drive(c,k[0],k[1],k[2])});
+    for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=cars[i],b=cars[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+      if(d<20&&d>0){const nx=dx/d,ny=dy/d,pu=(20-d)/2;a.x-=nx*pu;a.y-=ny*pu;b.x+=nx*pu;b.y+=ny*pu;
+        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=nx*rv*.6;a.vy+=ny*rv*.6;b.vx-=nx*rv*.6;b.vy-=ny*rv*.6}}}
   }
-  if(fileSha && latestSha && fileSha!==latestSha){
-   throw new Error("다른 기기에서 데이터가 변경되었습니다. 새로고침 후 다시 시도해 주세요.");
-  }
-  const body={
-   message:"가계부 데이터 업데이트",
-   branch:savedConfig().branch,
-   content:encodeBase64(JSON.stringify(data,null,2))
-  };
-  if(latestSha) body.sha=latestSha;
-  const result=await githubRequest("PUT",body);
-  fileSha=result.content.sha;
-  setSync("저장 완료 · "+new Date().toLocaleTimeString());
- }finally{busy=false}
+  pk.forEach(p=>{if(!p.on&&--p.t<=0)p.on=1});
+  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.vz*=.96;return--p.l>0});
 }
 
-async function addTransaction(){
- const amount=Number($("amount").value);
- const place=$("place").value.trim();
- if(!amount||amount<0||!place){
-  alert("금액과 거래 내용을 입력해 주세요.");return;
- }
- const type=$("type").value;
- data.transactions.push({
-  id:crypto.randomUUID(),
-  date:$("date").value,
-  type,
-  amount,
-  place,
-  method:$("method").value,
-  writer:$("writer").value,
-  memo:$("memo").value.trim()
- });
- try{
-  await saveData();
-  $("amount").value="";
-  $("place").value="";
-  $("memo").value="";
-  render();
- }catch(e){
-  alert("저장하지 못했습니다: "+e.message);
- }
+/* ---------- drawing ---------- */
+function poly(q){g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();g.strokeStyle=g.fillStyle;g.lineWidth=.6;g.stroke()}
+function box(c,cs,z0,z1,top,side,front){
+  const ca=Math.cos(c.a),sa=Math.sin(c.a),pt=(u,v,z)=>P(c.x+u*ca-v*sa,c.y+u*sa+v*ca,c.z+z);
+  const sd=[0,1,2,3].map(k=>{const a=cs[k],b=cs[(k+1)%4];return{k,a,b,y:pt((a[0]+b[0])/2,(a[1]+b[1])/2,0)[1]}}).sort((p,q)=>p.y-q.y);
+  for(const s of sd){g.fillStyle=s.k===1?front:side;poly([pt(s.a[0],s.a[1],z0),pt(s.b[0],s.b[1],z0),pt(s.b[0],s.b[1],z1),pt(s.a[0],s.a[1],z1)])}
+  g.fillStyle=top;poly(cs.map(a=>pt(a[0],a[1],z1)));
 }
-async function deleteTransaction(id){
- if(!confirm("이 거래를 삭제하시겠습니까?"))return;
- const old=data.transactions;
- data.transactions=old.filter(t=>t.id!==id);
- try{await saveData();render()}
- catch(e){data.transactions=old;alert(e.message)}
+function drawCar(c){
+  const ca=Math.cos(c.a),sa=Math.sin(c.a);
+  g.fillStyle='#141414';
+  for(const u of[-8,8])for(const v of[-9,9]){const p=P(c.x+u*ca-v*sa,c.y+u*sa+v*ca,c.z);g.fillRect(p[0]-2,p[1]-4,4,4)}
+  box(c,[[-13,-8],[13,-8],[13,8],[-13,8]],0,5,c.col[0],c.col[1],'#f4efe0');
+  box(c,[[-8,-6],[4,-6],[4,6],[-8,6]],5,9,c.col[0],'#1b2230','#32486e');
 }
-async function loadFixed(){
- const month=$("fixedMonth").value;
- if(!month)return;
- const [year,mon]=month.split("-").map(Number);
- let list=data.fixed.filter(f=>{
-  if(f.annualMonth) return f.annualMonth===mon;
-  return true;
- });
- if(mon===7){
-  list.push({day:2,amount:169000,place:"티빙 연간 구독",method:"하나카드"});
-  list.push({day:2,amount:139000,place:"웨이브 연간 구독",method:"하나카드"});
- }
- if(mon===8){
-  list.push({day:27,amount:46800,place:"네이버 연간 구독",method:"하나카드"});
- }
- let added=0;
- for(const f of list){
-  const date=`${month}-${String(f.day).padStart(2,"0")}`;
-  const exists=data.transactions.some(t=>
-   t.date===date && t.place===f.place && t.method===f.method
-  );
-  if(!exists){
-   data.transactions.push({
-    id:crypto.randomUUID(),date,type:"expense",
-    amount:f.amount,place:f.place,method:f.method,
-    writer:"공통",memo:"정기 지출 예정"
-   });
-   added++;
-  }
- }
- try{await saveData();render();alert(added+"건의 정기 지출을 추가했습니다.")}
- catch(e){alert("저장 실패: "+e.message)}
+function drawWall(w){
+  const a=P(w.A.x,w.A.y),b=P(w.B.x,w.B.y);
+  g.fillStyle=w.c?'#dfe3fa':'#d6202c';
+  g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(b[0],b[1]-WH);g.lineTo(a[0],a[1]-WH);g.closePath();g.fill();
+  g.strokeStyle=g.fillStyle;g.lineWidth=.7;g.stroke();
+  g.strokeStyle=w.c?'#fff':'#ff6a6a';g.lineWidth=1.6;g.beginPath();g.moveTo(a[0],a[1]-WH);g.lineTo(b[0],b[1]-WH);g.stroke();
 }
-function moveMonth(n){
- const d=new Date(currentMonth+"-01T00:00:00");
- d.setMonth(d.getMonth()+n);
- currentMonth=d.toISOString().slice(0,7);
- render();
+function drawPk(p){const q=P(p.x,p.y);g.fillStyle='#1a8f3a';g.fillRect(q[0]-3,q[1]-9,6,9);g.fillStyle='#ffd21f';g.fillRect(q[0]-3,q[1]-6,6,2);g.fillStyle='#8cf7aa';g.fillRect(q[0]-3,q[1]-10,6,2)}
+const tx=(s,x,y,col,sz=8,al='left')=>{g.font=sz+'px '+FONT;g.textAlign=al;g.fillStyle='#000';g.fillText(s,x+1,y+1);g.fillStyle=col;g.fillText(s,x,y)};
+function hud(){
+  const x=148,y=258;g.fillStyle='#e8dcc0';g.fillRect(x,y,134,56);g.fillStyle='#2b1d12';g.fillRect(x+2,y+2,130,52);
+  tx((raceT/60).toFixed(1),x+67,y+13,'#ffe27a',8,'center');
+  tx('LAP',x+6,y+31,'#fff',7);tx('NITRO',x+6,y+46,'#fff',6);
+  cars.forEach((c,k)=>{const cx=x+52+k*20;
+    g.fillStyle=c.col[0];g.fillRect(cx,y+22,18,12);g.fillRect(cx,y+37,18,12);
+    tx(String(Math.min(Math.max(c.lap,1),LAPS)),cx+9,y+32,'#fff',7,'center');tx(String(c.nitro),cx+9,y+47,'#fff',7,'center')});
+  const r=rank().indexOf(cars[0])+1;tx(['1ST','2ND','3RD','4TH'][r-1],12,22,'#ffe27a',14);
+  if(cars[0].boost>0)tx('NITRO!',W-12,22,'#ff9a2e',10,'right');
 }
 function render(){
- $("monthLabel").textContent=currentMonth.replace("-","년 ")+"월";
- const list=data.transactions.filter(t=>t.date?.startsWith(currentMonth));
- const income=list.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
- const expense=list.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
- $("income").textContent=money(income);
- $("expense").textContent=money(expense);
- $("balance").textContent=money(income-expense);
+  g.setTransform(1,0,0,1,0,0);g.drawImage(gr,0,0);
+  for(const c of cars){const p=P(c.x,c.y);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(p[0],p[1],11,5,0,0,7);g.fill()}
+  const dyn=[...cars.map(c=>({y:c.y,f:()=>drawCar(c)})),...pk.filter(p=>p.on).map(p=>({y:p.y,f:()=>drawPk(p)}))].sort((a,b)=>a.y-b.y);
+  let j=0;for(const w of walls){while(j<dyn.length&&dyn[j].y<w.y)dyn[j++].f();drawWall(w)}
+  while(j<dyn.length)dyn[j++].f();
+  for(const p of parts){const q=P(p.x,p.y,p.z);g.fillStyle='rgba('+p.col+','+(p.l/32)+')';g.fillRect(q[0]-1,q[1]-1,3,3)}
+  hud();
+  const mid=W/2;
+  if(mode==='title'){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,W,H);
+    tx('IRON OFFROAD',mid,130,'#ffcf2e',26,'center');tx('RACING',mid,165,'#ff5a3c',16,'center');
+    if(time%60<38)tx('PRESS ENTER / TAP',mid,235,'#fff',10,'center');
+    tx('ARROWS / WASD : DRIVE',mid,290,'#bbb',8,'center');tx('SPACE : NITRO   ' + LAPS+' LAPS',mid,310,'#bbb',8,'center')}
+  if(mode==='count'){const n=Math.ceil(cd/60)-0;tx(cd>20?String(Math.min(3,Math.ceil((cd-20)/60))):'GO!',mid,150,'#ffe27a',40,'center')}
+  if(mode==='done'){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(150,70,340,210);
+    const r=rank(),pl=r.indexOf(cars[0]);
+    tx(pl?'FINISH!':'WINNER!',mid,110,'#ffe27a',20,'center');
+    r.forEach((c,k)=>{g.fillStyle=c.col[0];g.fillRect(190,128+k*28,22,14);tx(['1ST','2ND','3RD','4TH'][k]+(c===cars[0]?'  YOU':''),226,140+k*28,'#fff',9)});
+    if(time%60<38)tx('ENTER : RACE AGAIN',mid,262,'#fff',8,'center')}
+}
 
- $("accounts").innerHTML=Object.entries(data.accounts).map(([name,opening])=>{
-  const delta=data.transactions.reduce((s,t)=>{
-   if(t.method!==name)return s;
-   if(t.type==="income")return s+t.amount;
-   if(t.type==="expense"||t.type==="card_payment")return s-t.amount;
-   return s;
-  },0);
-  return `<div class="account"><small>${name}</small>
-   <strong>${money(opening+delta)}</strong></div>`;
- }).join("");
-
- const rows=list.slice().sort((a,b)=>b.date.localeCompare(a.date));
- $("transactions").innerHTML=rows.length?rows.map(t=>{
-  const typeName=t.type==="income"?"수입":t.type==="card_payment"?"카드대금":"지출";
-  const color=t.type==="income"?"green":t.type==="card_payment"?"blue":"red";
-  const sign=t.type==="income"?"+":"−";
-  return `<tr>
-   <td>${t.date.slice(5)}</td>
-   <td><span class="badge">${typeName}</span></td>
-   <td>${escapeHtml(t.place)}<div class="muted">${escapeHtml(t.writer||"")}</div></td>
-   <td class="hide-mobile">${escapeHtml(t.method||"")}</td>
-   <td class="amount ${color}">${sign}${money(t.amount)}</td>
-   <td><button class="danger" onclick="deleteTransaction('${t.id}')">삭제</button></td>
-  </tr>`;
- }).join(""):`<tr><td colspan="6" class="empty">이번 달 거래 내역이 없습니다.</td></tr>`;
-}
-function escapeHtml(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-function exportData(){
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const a=document.createElement("a");
- a.href=URL.createObjectURL(blob);
- a.download="family-budget-backup.json";
- a.click();
- URL.revokeObjectURL(a.href);
-}
-function init(){
- const c=savedConfig();
- $("owner").value=c.owner;
- $("repo").value=c.repo;
- $("branch").value=c.branch;
- $("date").value=new Date().toISOString().slice(0,10);
- $("fixedMonth").value=currentMonth;
- render();
- if(token()){
-  $("settings").style.display="block";
-  $("token").value="";
-  setStatus("인증 토큰이 세션에 있습니다. 연결 및 데이터 불러오기를 눌러주세요.");
- }
-}
-init();
-</script>
-</body>
-</html>
+/* ---------- input / loop ---------- */
+function start(){if(mode==='title'||mode==='done'){reset();mode='count'}}
+addEventListener('keydown',e=>{keys[e.code]=1;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  if(e.code==='Enter'||e.code==='Space')start()});
+addEventListener('keyup',e=>keys[e.code]=0);
+cv.addEventListener('pointerdown',start);
+if(TOUCH){const t=document.getElementById('t');t.style.display='flex';
+  t.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;
+    b.addEventListener('pointerdown',e=>{e.stopPropagation();keys[k]=1});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))})}
+let last=performance.now(),acc=0;
+(function loop(now){acc+=Math.min(100,now-last);last=now;
+  while(acc>=1000/60){tick();acc-=1000/60}
+  render();requestAnimationFrame(loop)})(last);
+</script></body></html>
