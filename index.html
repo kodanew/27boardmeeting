@@ -450,7 +450,7 @@
       line-height: 1.5;
     }
 
-    /* ================= 위임장 문서 스타일 (수정 요청 반영) ================= */
+    /* ================= 위임장 문서 스타일 ================= */
     .proxy-preview-wrap {
       background: #e2e8f0;
       padding: 12px;
@@ -472,7 +472,6 @@
       position: relative;
     }
 
-    /* 1. 위임장 제목 : 가운데 정렬 */
     .proxy-title {
       text-align: center;
       font-size: clamp(22px, 5.5vw, 31px);
@@ -482,7 +481,6 @@
       margin-top: 2%;
     }
 
-    /* 2. 수임인 / 직위 : 오른쪽 정렬 */
     .proxy-delegatee {
       width: 100%;
       display: flex;
@@ -509,7 +507,6 @@
       white-space: nowrap;
     }
 
-    /* 3. 본문 : 왼쪽부터 글이 써지게, 글씨 크기 살짝 축소 */
     .proxy-body {
       font-size: clamp(12px, 2.95vw, 15px);
       line-height: 2.05;
@@ -519,7 +516,6 @@
       padding: 0 2%;
     }
 
-    /* 4. 날짜 : 본문과의 간격 확대 + 글씨 크기 살짝 축소 */
     .proxy-date {
       text-align: center;
       font-size: clamp(11.5px, 2.85vw, 14.5px);
@@ -829,7 +825,6 @@
         <input type="text" id="att-note" class="form-control" placeholder="예) 12가 3456 (주차 등록용)" />
       </div>
 
-      <!-- 좌우 이원화 전송 버튼 -->
       <div class="submit-section">
         <div class="submit-title">참석 신청 내용 보내기</div>
         <div class="submit-sub">편하신 방법을 선택해 협회로 참석 내용을 보내주세요.</div>
@@ -861,7 +856,6 @@
         <span style="font-size:12px; color:var(--gold);">의장 위임 · 카톡/메일 제출</span>
       </h2>
 
-      <!-- 실시간 위임장 문서 미리보기 -->
       <div class="proxy-preview-wrap">
         <div id="proxy-paper">
           <div class="proxy-title">위 임 장</div>
@@ -898,7 +892,6 @@
         </div>
       </div>
 
-      <!-- 입력 컨트롤 -->
       <div class="form-group">
         <label>소속 (회사명)</label>
         <input type="text" id="proxy-company" class="form-control" placeholder="예) (주)에이치엠그룹" />
@@ -933,7 +926,6 @@
         </div>
       </div>
 
-      <!-- 위임장 파일 단독 저장 버튼 3종 -->
       <div style="margin-top: 16px;">
         <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px;">
           위임장 파일 개별 저장 (보관용)
@@ -945,7 +937,6 @@
         </div>
       </div>
 
-      <!-- 좌우 이원화 불참/위임장 제출 영역 -->
       <div class="submit-section">
         <div class="submit-title">불참 통보 및 위임장 보내기</div>
         <div class="submit-sub">
@@ -963,7 +954,7 @@
 
       <div class="notice-box">
         • <strong>카톡으로 보내기</strong> : 서명된 <strong>위임장 JPG 이미지와 불참 내용이 카카오톡 공유 창으로 바로 전달</strong>됩니다.<br>
-        • <strong>이메일로 보내기</strong> : 별도의 파일 첨부 과정 없이 <strong>서명된 위임장 JPG가 자동 첨부 및 본문에 삽입</strong>되어 협회 메일로 즉시 발송됩니다.
+        • <strong>이메일로 보내기</strong> : 별도의 파일 첨부 과정 없이 <strong>서명된 위임장 JPG가 자동 첨부</strong>되어 협회 메일로 발송 요청됩니다.
       </div>
 
       <div class="next-nav">
@@ -1010,7 +1001,6 @@
       selectedLunch = val;
     }
 
-    // 클립보드 복사 유틸 (PC 환경 대비)
     async function copyTextFallback(text) {
       try {
         await navigator.clipboard.writeText(text);
@@ -1053,7 +1043,6 @@
       return { company, role, name, note, subject, body };
     }
 
-    // 페이지 4 - 왼쪽 : 카톡으로 보내기
     async function sendAttendanceKakao() {
       const data = getAttendanceMessage();
       if (!data) return;
@@ -1074,7 +1063,6 @@
       alert("참석 신청 내용이 복사되었습니다.\n협회 카카오톡 채팅방에 붙여넣기(Ctrl+V)하여 보내주세요.");
     }
 
-    // 페이지 4 - 오른쪽 : 이메일로 보내기 (FormSubmit 무인 자동 발송 + 실패 시 mailto 폴백)
     async function sendAttendanceMail() {
       const data = getAttendanceMessage();
       if (!data) return;
@@ -1141,7 +1129,6 @@
       updateProxyDate();
     })();
 
-    // 자필 서명 캔버스
     const canvas = document.getElementById('sig-canvas');
     const ctx = canvas.getContext('2d');
     const signImg = document.getElementById('rendered-sign-img');
@@ -1250,7 +1237,6 @@
       });
     }
 
-    // 위임장 파일 개별 다운로드
     async function downloadProxy(type) {
       if (!validateProxyInput()) return null;
 
@@ -1287,7 +1273,6 @@
       }
     }
 
-    // 페이지 5 - 왼쪽 : 카톡으로 보내기 (위임장 JPG 이미지 파일 + 불참 내용 동시 공유)
     async function sendAbsentKakao() {
       if (!validateProxyInput()) return;
 
@@ -1350,7 +1335,7 @@
       }
     }
 
-    // 페이지 5 - 오른쪽 : 이메일로 보내기 (위임장 JPG 실제 파일 자동 첨부 + 본문 삽입 무인 발송)
+    // 페이지 5 - 오른쪽 : 이메일로 보내기 (동적 multipart/form-data 폼 + 숨김 iframe 제출)
     async function sendAbsentEmailAuto() {
       if (!validateProxyInput()) return;
 
@@ -1371,33 +1356,65 @@
         const jpgBlob = await new Promise(resolve => renderedCanvas.toBlob(resolve, 'image/jpeg', 0.95));
         const jpgFile = new File([jpgBlob], fileName, { type: 'image/jpeg' });
 
-        // FormSubmit 무인 발송 (multipart/form-data로 JPG 파일 직접 첨부)
-        const formData = new FormData();
-        formData.append("_subject", subject);
-        formData.append("_captcha", "false");
-        formData.append("구분", "제37회 이사회 불참 및 위임장 제출 (의장 위임)");
-        formData.append("소속", company || "-");
-        formData.append("직위", role);
-        formData.append("성명", name);
-        formData.append("작성일자", dateStr);
-        formData.append("위임장_첨부파일", jpgFile);
+        // 1. 페이지 이탈 방지를 위한 숨김 iframe 준비
+        const frameName = "proxy_mail_submit_frame";
+        let iframe = document.getElementById(frameName);
+        if (!iframe) {
+          iframe = document.createElement("iframe");
+          iframe.id = frameName;
+          iframe.name = frameName;
+          iframe.style.display = "none";
+          document.body.appendChild(iframe);
+        }
 
-        const res = await fetch(`https://formsubmit.co/${encodeURIComponent(TARGET_EMAIL)}`, {
-          method: "POST",
-          headers: { "Accept": "application/json" },
-          body: formData
+        // 2. multipart/form-data 폼 동적 생성
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = `https://formsubmit.co/${encodeURIComponent(TARGET_EMAIL)}`;
+        form.enctype = "multipart/form-data";
+        form.target = frameName;
+        form.style.display = "none";
+
+        const fields = {
+          _subject: subject,
+          _captcha: "false",
+          _template: "table",
+          구분: "제37회 이사회 불참 및 위임장 제출 (의장 위임)",
+          소속: company || "-",
+          직위: role,
+          성명: name,
+          작성일자: dateStr
+        };
+
+        Object.entries(fields).forEach(([key, val]) => {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = key;
+          input.value = val;
+          form.appendChild(input);
         });
 
-        if (res.ok) {
-          alert(`${name} ${role}님의 불참 통보 및 위임장(JPG)이 협회 메일로 자동 발송되었습니다.\n감사합니다.`);
-        } else {
-          throw new Error("FormSubmit file upload failed");
-        }
+        // 3. DataTransfer를 통해 생성된 JPG File 객체를 file input에 바인딩
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.name = "위임장_첨부파일";
+        const dt = new DataTransfer();
+        dt.items.add(jpgFile);
+        fileInput.files = dt.files;
+        form.appendChild(fileInput);
+
+        document.body.appendChild(form);
+        form.submit();
+
+        setTimeout(() => {
+          form.remove();
+          alert(`${name} ${role}님의 불참 통보 및 위임장(${fileName})이 협회 메일로 발송 요청되었습니다.\n(수신 메일함에서 도착 여부를 확인해 주세요.)`);
+        }, 600);
       } catch (err) {
-        // 네트워크 차단 등으로 무인 발송 실패 시 JPG 자동 저장 후 메일 앱 열기
+        console.error(err);
+        const renderedCanvas = await renderProxyCanvas();
         const link = document.createElement('a');
         link.download = fileName;
-        const renderedCanvas = await renderProxyCanvas();
         link.href = renderedCanvas.toDataURL('image/jpeg', 0.95);
         link.click();
 
@@ -1416,7 +1433,7 @@
           "감사합니다."
         ].join("\n");
 
-        alert(`위임장 이미지(${fileName})가 기기에 저장되었습니다.\n열리는 메일 창에서 저장된 이미지를 첨부해 보내주세요.`);
+        alert(`자동 발송 중 오류가 발생해 위임장(${fileName})을 먼저 저장했습니다.\n열리는 메일 창에 저장된 파일을 첨부해 보내주세요.`);
         window.location.href = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       } finally {
         btn.disabled = false;
