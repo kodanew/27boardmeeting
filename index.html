@@ -15,6 +15,7 @@
     :root {
       --navy: #0f2544;
       --navy-light: #1b3b69;
+      --navy-tint: #eef3f9;
       --gold: #b89146;
       --gold-light: #f6efe2;
       --kakao: #fee500;
@@ -296,7 +297,36 @@
       margin-top: 4px;
     }
 
-    /* 상단 현장참석 / 불참(위임장 전송) 선택 탭 */
+    /* 서술형 심의·의결사항 단일 영역 */
+    .agenda-narrative-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 14.5px;
+      color: #1e293b;
+      line-height: 1.85;
+      word-break: keep-all;
+    }
+
+    .agenda-narrative-item + .agenda-narrative-item {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .agenda-narrative-heading {
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .agenda-narrative-body {
+      color: #334155;
+      font-size: 14px;
+    }
+
+    /* 상단 현장참석 / 위임장 작성 페이지 선택 탭 */
     .attend-switch-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -307,19 +337,27 @@
     .attend-switch-btn {
       padding: 15px 10px;
       border-radius: 12px;
-      border: 2px solid #cbd5e1;
-      background: #f8fafc;
-      color: #475569;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
       transition: all 0.2s ease;
       text-align: center;
       word-break: keep-all;
+      line-height: 1.35;
     }
 
-    .attend-switch-btn.active {
+    .attend-switch-btn.attend-btn {
+      border: 2px solid var(--navy);
+      background: var(--navy-tint);
+      color: var(--navy);
+    }
+
+    .attend-switch-btn.attend-btn:hover {
+      background: #e2ebf5;
+    }
+
+    .attend-switch-btn.attend-btn.active {
       background: var(--navy);
       border-color: var(--navy);
       color: #ffffff;
@@ -327,7 +365,7 @@
     }
 
     .attend-switch-btn.proxy-jump {
-      border-color: var(--gold);
+      border: 2px solid var(--gold);
       background: var(--gold-light);
       color: var(--navy);
     }
@@ -354,15 +392,19 @@
       text-align: center;
       color: var(--muted);
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.65;
       word-break: keep-all;
     }
 
-    /* 4개 직위 버튼 그리드 */
+    /* 직위 버튼 그리드 */
     .role-btn-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
+    }
+
+    .role-btn-grid.three-cols {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .role-btn {
@@ -798,7 +840,7 @@
           협회 정관 제24조의 규정에 의거하여 아래와 같이 <strong>「2027년도 제37회 이사회」</strong>를 개최하고자 하오니, 바쁘시더라도 부디 참석하시어 협회 주요 현안과 사업계획에 고견을 더해 주시기 바랍니다.
         </p>
         <p>
-          ※ 부득이한 사정으로 현장 참석이 어려우신 임원님께서는 우측 <strong>[05 위임장]</strong> 탭을 통해 의결권을 위임해 주시면 감사하겠습니다.
+          ※ 현장 참석이 어려우신 임원님께서는 우측 <strong>[05 위임장]</strong> 탭을 통해 의결권을 위임해 주시면 감사하겠습니다.
         </p>
       </div>
 
@@ -871,37 +913,13 @@
         <span style="font-size:12px; color:var(--gold);">보고 및 의결사항</span>
       </h2>
 
-      <div class="agenda-group">
-        <div class="agenda-group-title sub">보고사항</div>
-        <div class="agenda-card">
-          <div class="no">보고 제1호</div>
-          <div class="tit">2026년도 주요 업무추진 실적 보고</div>
-          <div class="desc">정책·제도개선 건의, 대외협력 및 회원사 지원사업 추진 경과</div>
-        </div>
-      </div>
+      <!-- 보고사항 영역 (추후 수정 시 AGENDA_DATA.reports 편집) -->
+      <div class="agenda-group" id="reports-container"></div>
 
+      <!-- 심의·의결사항 서술형 단일 영역 (추후 수정 시 AGENDA_DATA.deliberations 편집) -->
       <div class="agenda-group">
         <div class="agenda-group-title">심의·의결사항</div>
-        <div class="agenda-card">
-          <div class="no">제1호 의안</div>
-          <div class="tit">2026년도 사업실적 및 결산(안) 승인의 건</div>
-          <div class="desc">2026회계연도 일반회계 및 특별회계 세입·세출 결산 승인</div>
-        </div>
-        <div class="agenda-card">
-          <div class="no">제2호 의안</div>
-          <div class="tit">2027년도 사업계획 및 예산(안) 승인의 건</div>
-          <div class="desc">2027년도 핵심 중점사업 추진계획 및 예산 편성(안)</div>
-        </div>
-        <div class="agenda-card">
-          <div class="no">제3호 의안</div>
-          <div class="tit">정관 및 제규정 개정(안) 심의의 건</div>
-          <div class="desc">협회 운영 효율화를 위한 정관 및 관련 규정 정비</div>
-        </div>
-        <div class="agenda-card">
-          <div class="no">제4호 의안</div>
-          <div class="tit">2027년도 정기총회 소집 및 부의안건 상정의 건</div>
-          <div class="desc">정기총회 개최 일시·장소 및 상정 안건 확정</div>
-        </div>
+        <div class="agenda-narrative-box" id="deliberations-container"></div>
       </div>
 
       <div class="next-nav">
@@ -914,23 +932,23 @@
     <section id="page-4" class="page">
       <h2 class="page-title">
         <span>참석 여부 회신</span>
-        <span style="font-size:12px; color:var(--gold);">현장참석 · 불참(위임)</span>
+        <span style="font-size:12px; color:var(--gold);">현장참석 · 위임장</span>
       </h2>
 
-      <!-- 상단 현장참석 / 불참(위임장 전송) 선택 버튼 -->
+      <!-- 상단 현장참석 / 위임장 작성 페이지 선택 버튼 -->
       <div class="attend-switch-grid">
-        <button type="button" id="btn-mode-attend" class="attend-switch-btn" onclick="openAttendForm()">
+        <button type="button" id="btn-mode-attend" class="attend-switch-btn attend-btn" onclick="openAttendForm()">
           현장참석
         </button>
         <button type="button" class="attend-switch-btn proxy-jump" onclick="goPage(5)">
-          불참(위임장 전송) →
+          불참(위임장 작성 페이지) →
         </button>
       </div>
 
       <!-- 초기 안내 영역 (현장참석 버튼 클릭 전) -->
       <div id="attend-guide-box" class="attend-guide-empty">
         위에서 <strong>[현장참석]</strong>을 누르시면 참석 신청 입력란이 펼쳐지며,<br>
-        <strong>[불참(위임장 전송)]</strong>을 누르시면 전자 위임장 페이지로 바로 이동합니다.
+        <strong>[불참(위임장 작성 페이지)]</strong>를 누르시면 전자 위임장 페이지로 바로 이동합니다.
       </div>
 
       <!-- 현장참석 클릭 시 아래로 펼쳐지는 입력 폼 -->
@@ -995,11 +1013,10 @@
         <span style="font-size:12px; color:var(--gold);">의장 위임 · 카톡/메일 제출</span>
       </h2>
 
-      <!-- 1. 협회 직위 버튼형 -->
+      <!-- 1. 협회 직위 버튼형 (회장 제외: 부회장, 이사, 감사) -->
       <div class="form-group">
         <label>협회 직위 (선택)</label>
-        <div class="role-btn-grid" id="proxy-role-group">
-          <button type="button" class="role-btn" onclick="selectProxyRole(this, '회장')">회장</button>
+        <div class="role-btn-grid three-cols" id="proxy-role-group">
           <button type="button" class="role-btn" onclick="selectProxyRole(this, '부회장')">부회장</button>
           <button type="button" class="role-btn selected" onclick="selectProxyRole(this, '이사')">이사</button>
           <button type="button" class="role-btn" onclick="selectProxyRole(this, '감사')">감사</button>
@@ -1055,7 +1072,7 @@
             <table>
               <tr>
                 <td class="lbl">수임인 :</td>
-                <td class="val" id="view-delegatee">의장 김 한 모</td>
+                <td class="val" id="view-delegatee">김한모</td>
               </tr>
               <tr>
                 <td class="lbl">직 위 :</td>
@@ -1083,24 +1100,24 @@
         </div>
       </div>
 
-      <!-- 7. 불참 통보 및 위임장 전송 -->
+      <!-- 7. 위임장 전송 -->
       <div class="submit-section">
-        <div class="submit-title">불참 통보 및 위임장 보내기</div>
+        <div class="submit-title">위임장 보내기</div>
         <div class="submit-sub">
           카톡 또는 이메일 중 편하신 방법을 누르시면 서명된 위임장 이미지가 함께 전달됩니다.
         </div>
         <div class="dual-btn-grid">
-          <button type="button" class="btn btn-kakao" onclick="sendAbsentKakao()">
+          <button type="button" class="btn btn-kakao" onclick="sendProxyKakao()">
             💬 카카오톡(클릭시 바로 전송됩니다)
           </button>
-          <button type="button" id="btn-proxy-mail" class="btn btn-mail" onclick="sendAbsentEmailAuto()">
+          <button type="button" id="btn-proxy-mail" class="btn btn-mail" onclick="sendProxyEmailAuto()">
             ✉️ 이메일(클릭시 자동으로 전송됩니다)
           </button>
         </div>
       </div>
 
       <div class="notice-box">
-        • <strong>카카오톡</strong> : 서명된 <strong>위임장 JPG 이미지와 불참 내용이 카카오톡 공유 창으로 바로 전달</strong>됩니다.<br>
+        • <strong>카카오톡</strong> : 서명된 <strong>위임장 JPG 이미지와 위임 내용이 카카오톡 공유 창으로 바로 전달</strong>됩니다.<br>
         • <strong>이메일</strong> : 별도의 파일 첨부 과정 없이 <strong>서명된 위임장 JPG가 자동 첨부</strong>되어 협회 메일로 발송 요청됩니다.
       </div>
 
@@ -1113,9 +1130,73 @@
 
   <script>
     /* ============================================================
-       [설정 영역] 협회 담당자 수신 메일주소만 실제 주소로 수정하세요
+       [설정 영역 1] 수신 메일주소 및 발송 공통 제목
        ============================================================ */
     const TARGET_EMAIL = "koda@koda.or.kr";
+    const MAIL_CHAT_SUBJECT = "[2027년 한국디벨로퍼협회 이사회 개최 관련]";
+
+    /* ============================================================
+       [설정 영역 2] 부의안건 내용 (추후 안건 확정 시 이 부분만 수정하세요)
+       ============================================================ */
+    const AGENDA_DATA = {
+      reports: [
+        {
+          no: "보고 제1호",
+          title: "2026년도 주요 업무추진 실적 보고",
+          desc: "정책·제도개선 건의, 대외협력 및 회원사 지원사업 추진 경과"
+        }
+      ],
+      deliberations: [
+        {
+          label: "제1호 의안 · 2026년도 사업실적 및 결산(안) 승인의 건",
+          text: "2026회계연도 일반회계 및 특별회계 세입·세출 결산 내역을 검토하고 승인하는 사항입니다."
+        },
+        {
+          label: "제2호 의안 · 2027년도 사업계획 및 예산(안) 승인의 건",
+          text: "2027년도 핵심 중점사업 추진계획과 이에 따른 회계별 예산 편성(안)을 심의·의결하는 사항입니다."
+        },
+        {
+          label: "제3호 의안 · 정관 및 제규정 개정(안) 심의의 건",
+          text: "협회 운영의 효율성과 명확성을 높이기 위한 정관 및 관련 제규정 정비(안)을 심의하는 사항입니다."
+        },
+        {
+          label: "제4호 의안 · 2027년도 정기총회 소집 및 부의안건 상정의 건",
+          text: "2027년도 정기총회 개최 일시·장소와 총회에 상정할 부의안건을 확정하는 사항입니다."
+        }
+      ]
+    };
+
+    function renderAgenda() {
+      const reportsEl = document.getElementById("reports-container");
+      const delibEl = document.getElementById("deliberations-container");
+
+      if (reportsEl && Array.isArray(AGENDA_DATA.reports)) {
+        reportsEl.innerHTML =
+          `<div class="agenda-group-title sub">보고사항</div>` +
+          AGENDA_DATA.reports
+            .map(
+              (item) => `
+              <div class="agenda-card">
+                <div class="no">${item.no}</div>
+                <div class="tit">${item.title}</div>
+                <div class="desc">${item.desc}</div>
+              </div>`
+            )
+            .join("");
+      }
+
+      if (delibEl && Array.isArray(AGENDA_DATA.deliberations)) {
+        delibEl.innerHTML = AGENDA_DATA.deliberations
+          .map(
+            (item) => `
+            <div class="agenda-narrative-item">
+              <div class="agenda-narrative-heading">${item.label}</div>
+              <div class="agenda-narrative-body">${item.text}</div>
+            </div>`
+          )
+          .join("");
+      }
+    }
 
     const PAGE_TITLES = {
       1: "1 / 5 개최안내",
@@ -1199,9 +1280,10 @@
         return null;
       }
 
-      const subject = `[제37회 이사회 현장참석 신청] ${name} ${role}${company ? ' (' + company + ')' : ''}`;
+      const subject = MAIL_CHAT_SUBJECT;
       const body = [
-        "[한국디벨로퍼협회 제37회 이사회 현장참석 신청]",
+        MAIL_CHAT_SUBJECT,
+        "현장참석 신청 내역입니다.",
         "",
         `■ 협회 직위 : ${role}`,
         `■ 성 명 : ${name}`,
@@ -1246,7 +1328,8 @@
         formData.append("_subject", data.subject);
         formData.append("_template", "table");
         formData.append("_captcha", "false");
-        formData.append("구분", "제37회 이사회 현장 참석 신청");
+        formData.append("안내구분", MAIL_CHAT_SUBJECT);
+        formData.append("참석구분", "현장참석 신청");
         formData.append("협회직위", data.role);
         formData.append("성명", data.name);
         formData.append("소속및직위", data.company || "-");
@@ -1259,12 +1342,12 @@
         });
 
         if (res.ok) {
-          alert(`${data.name} ${data.role}님의 현장 참석 신청이 협회 메일로 자동 발송되었습니다.\n감사합니다.`);
+          alert(`${data.name} ${data.role}님의 현장참석 신청이 협회 메일로 자동 발송되었습니다.\n감사합니다.`);
         } else {
           throw new Error("FormSubmit response not ok");
         }
       } catch (err) {
-        const mailBody = `한국디벨로퍼협회 귀중\n\n2027년도 제37회 이사회 현장 참석을 아래와 같이 신청합니다.\n\n${data.body}\n\n감사합니다.`;
+        const mailBody = `한국디벨로퍼협회 귀중\n\n${data.body}\n\n감사합니다.`;
         window.location.href = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(mailBody)}`;
       } finally {
         btn.disabled = false;
@@ -1272,7 +1355,7 @@
       }
     }
 
-    // ==================== 페이지 5 : 위임장 및 불참 발송 ====================
+    // ==================== 페이지 5 : 위임장 발송 ====================
     function updateProxyText() {
       const role = selectedProxyRole;
       const name = document.getElementById('proxy-name').value.trim();
@@ -1441,7 +1524,7 @@
       }
     }
 
-    async function sendAbsentKakao() {
+    async function sendProxyKakao() {
       if (!validateProxyInput()) return;
 
       const company = document.getElementById('proxy-company').value.trim();
@@ -1450,14 +1533,15 @@
       const dateStr = document.getElementById('view-date').textContent.replace(/\s+/g, ' ').trim();
       const fileName = `제37회_이사회_위임장_${name}_${role}.jpg`;
 
-      const subject = `[제37회 이사회 불참 및 위임장 제출] ${name} ${role}${company ? ' (' + company + ')' : ''}`;
+      const subject = MAIL_CHAT_SUBJECT;
       const textMsg = [
-        "[한국디벨로퍼협회 제37회 이사회 불참 및 위임장 제출]",
+        MAIL_CHAT_SUBJECT,
+        "위임장 제출 내역입니다.",
         "",
         `■ 협회 직위 : ${role}`,
         `■ 성 명 : ${name}`,
         `■ 소속 및 직위 : ${company || "-"}`,
-        `■ 참석여부 : 불참 (의장 위임)`,
+        `■ 위임 대상 : 수임인 김한모 (한국디벨로퍼협회 의장·회장)`,
         `■ 작성일자 : ${dateStr}`
       ].join("\n");
 
@@ -1504,7 +1588,7 @@
     }
 
     // 페이지 5 - 오른쪽 : 이메일 자동 발송 (동적 multipart/form-data 폼 + 숨김 iframe 제출)
-    async function sendAbsentEmailAuto() {
+    async function sendProxyEmailAuto() {
       if (!validateProxyInput()) return;
 
       const company = document.getElementById('proxy-company').value.trim();
@@ -1512,7 +1596,7 @@
       const name = document.getElementById('proxy-name').value.trim();
       const dateStr = document.getElementById('view-date').textContent.replace(/\s+/g, ' ').trim();
       const fileName = `제37회_이사회_위임장_${name}_${role}.jpg`;
-      const subject = `[제37회 이사회 불참 및 위임장 제출] ${name} ${role}${company ? ' (' + company + ')' : ''}`;
+      const subject = MAIL_CHAT_SUBJECT;
 
       const btn = document.getElementById('btn-proxy-mail');
       const origText = btn.innerHTML;
@@ -1545,7 +1629,8 @@
           _subject: subject,
           _captcha: "false",
           _template: "table",
-          구분: "제37회 이사회 불참 및 위임장 제출 (의장 위임)",
+          안내구분: MAIL_CHAT_SUBJECT,
+          제출구분: "위임장 제출 (수임인: 김한모)",
           협회직위: role,
           성명: name,
           소속및직위: company || "-",
@@ -1573,7 +1658,7 @@
 
         setTimeout(() => {
           form.remove();
-          alert(`${name} ${role}님의 불참 통보 및 위임장(${fileName})이 협회 메일로 발송 요청되었습니다.\n(수신 메일함에서 도착 여부를 확인해 주세요.)`);
+          alert(`${name} ${role}님의 위임장(${fileName})이 협회 메일로 발송 요청되었습니다.\n(수신 메일함에서 도착 여부를 확인해 주세요.)`);
         }, 600);
       } catch (err) {
         console.error(err);
@@ -1586,12 +1671,13 @@
         const body = [
           "한국디벨로퍼협회 귀중",
           "",
-          "2027년도 제37회 이사회에 부득이 불참하게 되어 의장에게 모든 권한을 위임하고 위임장을 제출합니다.",
+          MAIL_CHAT_SUBJECT,
+          "위임장을 제출합니다.",
           "",
           `■ 협회 직위 : ${role}`,
           `■ 성 명 : ${name}`,
           `■ 소속 및 직위 : ${company || "-"}`,
-          `■ 참석여부 : 불참 (의장 위임)`,
+          `■ 위임 대상 : 수임인 김한모`,
           `■ 작성일자 : ${dateStr}`,
           `■ 첨부파일 : ${fileName}`,
           "",
@@ -1605,6 +1691,9 @@
         btn.innerHTML = origText;
       }
     }
+
+    // 초기 안건 렌더링 실행
+    renderAgenda();
   </script>
 </body>
 </html>
