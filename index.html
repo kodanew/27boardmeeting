@@ -296,6 +296,96 @@
       margin-top: 4px;
     }
 
+    /* 상단 현장참석 / 불참(위임장 전송) 선택 탭 */
+    .attend-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .attend-switch-btn {
+      padding: 15px 10px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .attend-switch-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 37, 68, 0.2);
+    }
+
+    .attend-switch-btn.proxy-jump {
+      border-color: var(--gold);
+      background: var(--gold-light);
+      color: var(--navy);
+    }
+
+    .attend-switch-btn.proxy-jump:hover {
+      background: var(--gold);
+      color: #ffffff;
+    }
+
+    #attend-form-area {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    #attend-form-area.visible {
+      display: block;
+    }
+
+    .attend-guide-empty {
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    /* 4개 직위 버튼 그리드 */
+    .role-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .role-btn {
+      padding: 12px 6px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .role-btn.selected {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 37, 68, 0.18);
+    }
+
     .form-group {
       margin-bottom: 16px;
     }
@@ -325,44 +415,49 @@
     }
 
     .radio-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
     .radio-box {
-      flex: 1;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
-      padding: 12px;
+      padding: 13px 10px;
       text-align: center;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
       transition: all 0.2s;
+      background: #fff;
+      color: #334155;
+      word-break: keep-all;
     }
 
     .radio-box.selected {
       border-color: var(--navy);
-      background: #eef3fa;
-      color: var(--navy);
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 37, 68, 0.16);
     }
 
     .btn {
       width: 100%;
-      padding: 14px 12px;
+      padding: 14px 10px;
       border: none;
       border-radius: 10px;
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       transition: transform 0.1s, opacity 0.2s;
       word-break: keep-all;
       text-align: center;
+      line-height: 1.35;
     }
 
     .btn:active {
@@ -376,11 +471,6 @@
 
     .btn-primary {
       background: var(--navy);
-      color: #fff;
-    }
-
-    .btn-gold {
-      background: var(--gold);
       color: #fff;
     }
 
@@ -406,18 +496,6 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 8px;
-    }
-
-    .btn-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .btn-sm {
-      padding: 11px 8px;
-      font-size: 13px;
     }
 
     .notice-box {
@@ -450,12 +528,59 @@
       line-height: 1.5;
     }
 
-    /* ================= 위임장 문서 스타일 ================= */
+    /* ================= 위임장 문서 & 개별저장 헤더 스타일 ================= */
+    .proxy-section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .proxy-section-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .proxy-save-inline {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .proxy-save-tag {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .btn-mini-save {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .btn-mini-save:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: #f1f5f9;
+    }
+
     .proxy-preview-wrap {
       background: #e2e8f0;
       padding: 12px;
       border-radius: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 6px;
     }
 
     #proxy-paper {
@@ -715,7 +840,7 @@
         </div>
         <div class="info-item">
           <div class="info-key">참석대상</div>
-          <div class="info-val">협회 회장, 수석부회장, 부회장, 이사, 감사</div>
+          <div class="info-val">협회 회장, 부회장, 이사, 감사</div>
         </div>
         <div class="info-item">
           <div class="info-key">회신기한</div>
@@ -781,71 +906,85 @@
 
       <div class="next-nav">
         <button class="btn btn-outline" onclick="goPage(2)">← 이전</button>
-        <button class="btn btn-primary" onclick="goPage(4)">다음 : 현장 참석 신청 →</button>
+        <button class="btn btn-primary" onclick="goPage(4)">다음 : 참석 여부 회신 →</button>
       </div>
     </section>
 
     <!-- ==================== PAGE 4 : 현장 참석 신청 ==================== -->
     <section id="page-4" class="page">
       <h2 class="page-title">
-        <span>현장 참석 신청</span>
-        <span style="font-size:12px; color:var(--gold);">카톡 · 이메일 접수</span>
+        <span>참석 여부 회신</span>
+        <span style="font-size:12px; color:var(--gold);">현장참석 · 불참(위임)</span>
       </h2>
 
-      <div class="form-group">
-        <label>소속 (회사명)</label>
-        <input type="text" id="att-company" class="form-control" placeholder="예) (주)에이치엠그룹" />
+      <!-- 상단 현장참석 / 불참(위임장 전송) 선택 버튼 -->
+      <div class="attend-switch-grid">
+        <button type="button" id="btn-mode-attend" class="attend-switch-btn" onclick="openAttendForm()">
+          현장참석
+        </button>
+        <button type="button" class="attend-switch-btn proxy-jump" onclick="goPage(5)">
+          불참(위임장 전송) →
+        </button>
       </div>
 
-      <div class="form-group">
-        <label>협회 직위</label>
-        <select id="att-role" class="form-control">
-          <option value="이사">이사</option>
-          <option value="부회장">부회장</option>
-          <option value="수석부회장">수석부회장</option>
-          <option value="감사">감사</option>
-        </select>
+      <!-- 초기 안내 영역 (현장참석 버튼 클릭 전) -->
+      <div id="attend-guide-box" class="attend-guide-empty">
+        위에서 <strong>[현장참석]</strong>을 누르시면 참석 신청 입력란이 펼쳐지며,<br>
+        <strong>[불참(위임장 전송)]</strong>을 누르시면 전자 위임장 페이지로 바로 이동합니다.
       </div>
 
-      <div class="form-group">
-        <label>성명</label>
-        <input type="text" id="att-name" class="form-control" placeholder="성함을 입력해 주세요" />
-      </div>
-
-      <div class="form-group">
-        <label>오찬 참석 여부</label>
-        <div class="radio-row">
-          <div class="radio-box selected" onclick="selectLunch(this, '오찬 참석')">오찬 참석</div>
-          <div class="radio-box" onclick="selectLunch(this, '회의만 참석 (오찬 불참)')">회의만 참석</div>
+      <!-- 현장참석 클릭 시 아래로 펼쳐지는 입력 폼 -->
+      <div id="attend-form-area">
+        <div class="form-group">
+          <label>협회 직위 (선택)</label>
+          <div class="role-btn-grid" id="att-role-group">
+            <button type="button" class="role-btn" onclick="selectAttRole(this, '회장')">회장</button>
+            <button type="button" class="role-btn" onclick="selectAttRole(this, '부회장')">부회장</button>
+            <button type="button" class="role-btn selected" onclick="selectAttRole(this, '이사')">이사</button>
+            <button type="button" class="role-btn" onclick="selectAttRole(this, '감사')">감사</button>
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label>비고 (차량번호 또는 전달사항)</label>
-        <input type="text" id="att-note" class="form-control" placeholder="예) 12가 3456 (주차 등록용)" />
-      </div>
-
-      <div class="submit-section">
-        <div class="submit-title">참석 신청 내용 보내기</div>
-        <div class="submit-sub">편하신 방법을 선택해 협회로 참석 내용을 보내주세요.</div>
-        <div class="dual-btn-grid">
-          <button type="button" class="btn btn-kakao" onclick="sendAttendanceKakao()">
-            💬 카톡으로 보내기
-          </button>
-          <button type="button" id="btn-att-mail" class="btn btn-mail" onclick="sendAttendanceMail()">
-            ✉️ 이메일로 보내기
-          </button>
+        <div class="form-group">
+          <label>성명</label>
+          <input type="text" id="att-name" class="form-control" placeholder="성명을 입력해 주세요 (예: 홍길동)" />
         </div>
-      </div>
 
-      <div class="notice-box">
-        • <strong>카톡으로 보내기</strong> : 모바일에서는 카카오톡 공유 창이 바로 열리며, PC에서는 참석 내용이 자동 복사되어 채팅방에 붙여넣기 하실 수 있습니다.<br>
-        • <strong>이메일로 보내기</strong> : 별도의 메일 앱을 열지 않아도 버튼 클릭 즉시 협회 메일로 자동 발송됩니다.
+        <div class="form-group">
+          <label>소속 및 직위</label>
+          <input type="text" id="att-company" class="form-control" placeholder="예) (주)에이치엠그룹 대표이사" />
+        </div>
+
+        <div class="form-group">
+          <label>오찬 참석 여부</label>
+          <div class="radio-row">
+            <div class="radio-box selected" onclick="selectLunch(this, '회의+오찬 모두 참석')">회의+오찬 모두 참석</div>
+            <div class="radio-box" onclick="selectLunch(this, '회의만 참석')">회의만 참석</div>
+          </div>
+        </div>
+
+        <div class="submit-section">
+          <div class="submit-title">참석 신청 내용 보내기</div>
+          <div class="submit-sub">원하시는 버튼을 누르시면 협회로 참석 내용이 즉시 전달됩니다.</div>
+          <div class="dual-btn-grid">
+            <button type="button" class="btn btn-kakao" onclick="sendAttendanceKakao()">
+              💬 카카오톡(클릭시 바로 전송됩니다)
+            </button>
+            <button type="button" id="btn-att-mail" class="btn btn-mail" onclick="sendAttendanceMail()">
+              ✉️ 이메일(클릭시 자동으로 전송됩니다)
+            </button>
+          </div>
+        </div>
+
+        <div class="notice-box">
+          • <strong>카카오톡</strong> : 모바일에서는 카카오톡 공유 창이 바로 열리며, PC에서는 참석 내용이 자동 복사됩니다.<br>
+          • <strong>이메일</strong> : 별도의 메일 앱을 열지 않아도 버튼 클릭 즉시 협회 메일로 자동 발송됩니다.
+        </div>
       </div>
 
       <div class="next-nav">
         <button class="btn btn-outline" onclick="goPage(3)">← 이전</button>
-        <button class="btn btn-primary" onclick="goPage(5)">불참 시 위임장 작성 →</button>
+        <button class="btn btn-outline" onclick="goPage(5)">위임장 페이지 →</button>
       </div>
     </section>
 
@@ -855,6 +994,58 @@
         <span>전자 위임장 작성</span>
         <span style="font-size:12px; color:var(--gold);">의장 위임 · 카톡/메일 제출</span>
       </h2>
+
+      <!-- 1. 협회 직위 버튼형 -->
+      <div class="form-group">
+        <label>협회 직위 (선택)</label>
+        <div class="role-btn-grid" id="proxy-role-group">
+          <button type="button" class="role-btn" onclick="selectProxyRole(this, '회장')">회장</button>
+          <button type="button" class="role-btn" onclick="selectProxyRole(this, '부회장')">부회장</button>
+          <button type="button" class="role-btn selected" onclick="selectProxyRole(this, '이사')">이사</button>
+          <button type="button" class="role-btn" onclick="selectProxyRole(this, '감사')">감사</button>
+        </div>
+      </div>
+
+      <!-- 2. 성명 -->
+      <div class="form-group">
+        <label>성명</label>
+        <input type="text" id="proxy-name" class="form-control" placeholder="성명을 입력해 주세요 (예: 홍길동)" oninput="updateProxyText()" />
+      </div>
+
+      <!-- 3. 소속 및 직위 -->
+      <div class="form-group">
+        <label>소속 및 직위</label>
+        <input type="text" id="proxy-company" class="form-control" placeholder="예) (주)에이치엠그룹 대표이사" />
+      </div>
+
+      <!-- 4. 작성일자 -->
+      <div class="form-group">
+        <label>작성일자</label>
+        <input type="date" id="proxy-date-input" class="form-control" onchange="updateProxyDate()" />
+      </div>
+
+      <!-- 5. 서명란 -->
+      <div class="form-group">
+        <label>본인 자필 서명 (아래 네모칸 안에 손가락이나 마우스로 서명)</label>
+        <div class="sig-pad-box">
+          <div class="sig-placeholder" id="sig-placeholder">이곳에 서명해 주세요</div>
+          <canvas id="sig-canvas"></canvas>
+        </div>
+        <div class="sig-actions">
+          <button type="button" class="btn-clear-sig" onclick="clearSignature()">서명 다시하기</button>
+        </div>
+      </div>
+
+      <!-- 6. 위임장 이미지 미리보기 + 위임장 상단 오른쪽 개별저장 버튼 -->
+      <div class="proxy-section-header">
+        <span class="proxy-section-label">위임장 미리보기</span>
+        <div class="proxy-save-inline">
+          <span class="proxy-save-tag">개별저장:</span>
+          <button type="button" class="btn-mini-save" onclick="downloadProxy('png')">PNG</button>
+          <button type="button" class="btn-mini-save" onclick="downloadProxy('jpg')">JPG</button>
+          <button type="button" class="btn-mini-save" onclick="downloadProxy('pdf')">PDF</button>
+        </div>
+      </div>
 
       <div class="proxy-preview-wrap">
         <div id="proxy-paper">
@@ -877,11 +1068,11 @@
             위 사람(의장)에게 한국디벨로퍼협회 2027년도 제37회 이사회의 모든 권한을 위임함.
           </div>
 
-          <div class="proxy-date" id="view-date">2027년  1월    일</div>
+          <div class="proxy-date" id="view-date">2027년  1월    일</div>
 
           <div class="proxy-signer-row">
             <span id="view-signer-role" class="role-lbl">이사 :</span>
-            <span id="view-signer-name" class="proxy-signer-name"> </span>
+            <span id="view-signer-name" class="proxy-signer-name"> </span>
             <div class="seal-area">
               <span class="seal-text">(인)</span>
               <img id="rendered-sign-img" alt="서명" />
@@ -892,51 +1083,7 @@
         </div>
       </div>
 
-      <div class="form-group">
-        <label>소속 (회사명)</label>
-        <input type="text" id="proxy-company" class="form-control" placeholder="예) (주)에이치엠그룹" />
-      </div>
-
-      <div class="form-group">
-        <label>위임인 직위 및 성명 (입력 시 위임장에 즉시 반영)</label>
-        <div style="display:flex; gap:8px;">
-          <select id="proxy-role" class="form-control" style="width:125px;" onchange="updateProxyText()">
-            <option value="이사">이사</option>
-            <option value="부회장">부회장</option>
-            <option value="수석부회장">수석부회장</option>
-            <option value="감사">감사</option>
-          </select>
-          <input type="text" id="proxy-name" class="form-control" placeholder="성명을 입력하세요 (예: 홍길동)" oninput="updateProxyText()" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>작성일자</label>
-        <input type="date" id="proxy-date-input" class="form-control" onchange="updateProxyDate()" />
-      </div>
-
-      <div class="form-group">
-        <label>본인 자필 서명 (아래 네모칸 안에 손가락이나 마우스로 서명)</label>
-        <div class="sig-pad-box">
-          <div class="sig-placeholder" id="sig-placeholder">이곳에 서명해 주세요</div>
-          <canvas id="sig-canvas"></canvas>
-        </div>
-        <div class="sig-actions">
-          <button type="button" class="btn-clear-sig" onclick="clearSignature()">서명 다시하기</button>
-        </div>
-      </div>
-
-      <div style="margin-top: 16px;">
-        <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px;">
-          위임장 파일 개별 저장 (보관용)
-        </div>
-        <div class="btn-grid-3">
-          <button type="button" class="btn btn-outline btn-sm" onclick="downloadProxy('png')">PNG 저장</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="downloadProxy('jpg')">JPG 저장</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="downloadProxy('pdf')">PDF 저장</button>
-        </div>
-      </div>
-
+      <!-- 7. 불참 통보 및 위임장 전송 -->
       <div class="submit-section">
         <div class="submit-title">불참 통보 및 위임장 보내기</div>
         <div class="submit-sub">
@@ -944,17 +1091,17 @@
         </div>
         <div class="dual-btn-grid">
           <button type="button" class="btn btn-kakao" onclick="sendAbsentKakao()">
-            💬 카톡으로 보내기
+            💬 카카오톡(클릭시 바로 전송됩니다)
           </button>
           <button type="button" id="btn-proxy-mail" class="btn btn-mail" onclick="sendAbsentEmailAuto()">
-            ✉️ 이메일로 보내기
+            ✉️ 이메일(클릭시 자동으로 전송됩니다)
           </button>
         </div>
       </div>
 
       <div class="notice-box">
-        • <strong>카톡으로 보내기</strong> : 서명된 <strong>위임장 JPG 이미지와 불참 내용이 카카오톡 공유 창으로 바로 전달</strong>됩니다.<br>
-        • <strong>이메일로 보내기</strong> : 별도의 파일 첨부 과정 없이 <strong>서명된 위임장 JPG가 자동 첨부</strong>되어 협회 메일로 발송 요청됩니다.
+        • <strong>카카오톡</strong> : 서명된 <strong>위임장 JPG 이미지와 불참 내용이 카카오톡 공유 창으로 바로 전달</strong>됩니다.<br>
+        • <strong>이메일</strong> : 별도의 파일 첨부 과정 없이 <strong>서명된 위임장 JPG가 자동 첨부</strong>되어 협회 메일로 발송 요청됩니다.
       </div>
 
       <div class="next-nav">
@@ -978,7 +1125,9 @@
       5: "5 / 5 위임장"
     };
 
-    let selectedLunch = "오찬 참석";
+    let selectedAttRole = "이사";
+    let selectedProxyRole = "이사";
+    let selectedLunch = "회의+오찬 모두 참석";
 
     function goPage(num) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -993,6 +1142,28 @@
       if (num === 5) {
         resizeCanvas();
       }
+    }
+
+    // 페이지 4 : 상단 현장참석 버튼 클릭 시 입력 폼 펼치기
+    function openAttendForm() {
+      document.getElementById('btn-mode-attend').classList.add('active');
+      document.getElementById('attend-guide-box').style.display = 'none';
+      document.getElementById('attend-form-area').classList.add('visible');
+    }
+
+    // 페이지 4 : 협회 직위 선택
+    function selectAttRole(btn, roleVal) {
+      document.querySelectorAll('#att-role-group .role-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedAttRole = roleVal;
+    }
+
+    // 페이지 5 : 협회 직위 선택 및 위임장 미리보기 반영
+    function selectProxyRole(btn, roleVal) {
+      document.querySelectorAll('#proxy-role-group .role-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedProxyRole = roleVal;
+      updateProxyText();
     }
 
     function selectLunch(el, val) {
@@ -1018,10 +1189,9 @@
 
     // ==================== 페이지 4 : 현장 참석 발송 ====================
     function getAttendanceMessage() {
-      const company = document.getElementById('att-company').value.trim();
-      const role = document.getElementById('att-role').value;
+      const role = selectedAttRole;
       const name = document.getElementById('att-name').value.trim();
-      const note = document.getElementById('att-note').value.trim();
+      const company = document.getElementById('att-company').value.trim();
 
       if (!name) {
         alert("성명을 입력해 주세요.");
@@ -1029,18 +1199,17 @@
         return null;
       }
 
-      const subject = `[제37회 이사회 현장참석 신청] ${company ? company + ' ' : ''}${name} ${role}`;
+      const subject = `[제37회 이사회 현장참석 신청] ${name} ${role}${company ? ' (' + company + ')' : ''}`;
       const body = [
         "[한국디벨로퍼협회 제37회 이사회 현장참석 신청]",
         "",
-        `■ 소 속 : ${company || "-"}`,
-        `■ 직 위 : ${role}`,
+        `■ 협회 직위 : ${role}`,
         `■ 성 명 : ${name}`,
-        `■ 오찬여부 : ${selectedLunch}`,
-        `■ 비고(차량번호 등) : ${note || "-"}`
+        `■ 소속 및 직위 : ${company || "-"}`,
+        `■ 오찬여부 : ${selectedLunch}`
       ].join("\n");
 
-      return { company, role, name, note, subject, body };
+      return { company, role, name, subject, body };
     }
 
     async function sendAttendanceKakao() {
@@ -1078,11 +1247,10 @@
         formData.append("_template", "table");
         formData.append("_captcha", "false");
         formData.append("구분", "제37회 이사회 현장 참석 신청");
-        formData.append("소속", data.company || "-");
-        formData.append("직위", data.role);
+        formData.append("협회직위", data.role);
         formData.append("성명", data.name);
+        formData.append("소속및직위", data.company || "-");
         formData.append("오찬여부", selectedLunch);
-        formData.append("비고", data.note || "-");
 
         const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(TARGET_EMAIL)}`, {
           method: "POST",
@@ -1106,11 +1274,11 @@
 
     // ==================== 페이지 5 : 위임장 및 불참 발송 ====================
     function updateProxyText() {
-      const role = document.getElementById('proxy-role').value;
+      const role = selectedProxyRole;
       const name = document.getElementById('proxy-name').value.trim();
 
       document.getElementById('view-signer-role').textContent = `${role} :`;
-      document.getElementById('view-signer-name').innerHTML = name ? name : " ";
+      document.getElementById('view-signer-name').innerHTML = name ? name : " ";
     }
 
     function updateProxyDate() {
@@ -1222,7 +1390,7 @@
         return false;
       }
       if (!hasSigned) {
-        alert("하단 서명란에 자필 서명을 해주세요.");
+        alert("서명란에 자필 서명을 해주세요.");
         return false;
       }
       return true;
@@ -1242,8 +1410,8 @@
 
       const company = document.getElementById('proxy-company').value.trim();
       const name = document.getElementById('proxy-name').value.trim();
-      const role = document.getElementById('proxy-role').value;
-      const baseName = `제37회_이사회_위임장_${company ? company + '_' : ''}${name}_${role}`;
+      const role = selectedProxyRole;
+      const baseName = `제37회_이사회_위임장_${name}_${role}${company ? '_' + company : ''}`;
       const fullFileName = `${baseName}.${type}`;
 
       try {
@@ -1277,18 +1445,18 @@
       if (!validateProxyInput()) return;
 
       const company = document.getElementById('proxy-company').value.trim();
-      const role = document.getElementById('proxy-role').value;
+      const role = selectedProxyRole;
       const name = document.getElementById('proxy-name').value.trim();
       const dateStr = document.getElementById('view-date').textContent.replace(/\s+/g, ' ').trim();
-      const fileName = `제37회_이사회_위임장_${company ? company + '_' : ''}${name}_${role}.jpg`;
+      const fileName = `제37회_이사회_위임장_${name}_${role}.jpg`;
 
-      const subject = `[제37회 이사회 불참 및 위임장 제출] ${company ? company + ' ' : ''}${name} ${role}`;
+      const subject = `[제37회 이사회 불참 및 위임장 제출] ${name} ${role}${company ? ' (' + company + ')' : ''}`;
       const textMsg = [
         "[한국디벨로퍼협회 제37회 이사회 불참 및 위임장 제출]",
         "",
-        `■ 소 속 : ${company || "-"}`,
-        `■ 직 위 : ${role}`,
+        `■ 협회 직위 : ${role}`,
         `■ 성 명 : ${name}`,
+        `■ 소속 및 직위 : ${company || "-"}`,
         `■ 참석여부 : 불참 (의장 위임)`,
         `■ 작성일자 : ${dateStr}`
       ].join("\n");
@@ -1329,22 +1497,22 @@
         alert(`위임장 이미지(${fileName})가 저장되고 안내 문구가 복사되었습니다.\n협회 카카오톡 채팅방에 문구 붙여넣기(Ctrl+V) 및 위임장 이미지를 첨부해 보내주세요.`);
       } catch (err) {
         if (err.name !== 'AbortError') {
-          alert("공유 처리 중 오류가 발생했습니다. 상단 JPG 저장 버튼을 이용해 주세요.");
+          alert("공유 처리 중 오류가 발생했습니다. 위임장 우측 상단 JPG 버튼을 이용해 주세요.");
           console.error(err);
         }
       }
     }
 
-    // 페이지 5 - 오른쪽 : 이메일로 보내기 (동적 multipart/form-data 폼 + 숨김 iframe 제출)
+    // 페이지 5 - 오른쪽 : 이메일 자동 발송 (동적 multipart/form-data 폼 + 숨김 iframe 제출)
     async function sendAbsentEmailAuto() {
       if (!validateProxyInput()) return;
 
       const company = document.getElementById('proxy-company').value.trim();
-      const role = document.getElementById('proxy-role').value;
+      const role = selectedProxyRole;
       const name = document.getElementById('proxy-name').value.trim();
       const dateStr = document.getElementById('view-date').textContent.replace(/\s+/g, ' ').trim();
-      const fileName = `제37회_이사회_위임장_${company ? company + '_' : ''}${name}_${role}.jpg`;
-      const subject = `[제37회 이사회 불참 및 위임장 제출] ${company ? company + ' ' : ''}${name} ${role}`;
+      const fileName = `제37회_이사회_위임장_${name}_${role}.jpg`;
+      const subject = `[제37회 이사회 불참 및 위임장 제출] ${name} ${role}${company ? ' (' + company + ')' : ''}`;
 
       const btn = document.getElementById('btn-proxy-mail');
       const origText = btn.innerHTML;
@@ -1356,7 +1524,6 @@
         const jpgBlob = await new Promise(resolve => renderedCanvas.toBlob(resolve, 'image/jpeg', 0.95));
         const jpgFile = new File([jpgBlob], fileName, { type: 'image/jpeg' });
 
-        // 1. 페이지 이탈 방지를 위한 숨김 iframe 준비
         const frameName = "proxy_mail_submit_frame";
         let iframe = document.getElementById(frameName);
         if (!iframe) {
@@ -1367,7 +1534,6 @@
           document.body.appendChild(iframe);
         }
 
-        // 2. multipart/form-data 폼 동적 생성
         const form = document.createElement("form");
         form.method = "POST";
         form.action = `https://formsubmit.co/${encodeURIComponent(TARGET_EMAIL)}`;
@@ -1380,9 +1546,9 @@
           _captcha: "false",
           _template: "table",
           구분: "제37회 이사회 불참 및 위임장 제출 (의장 위임)",
-          소속: company || "-",
-          직위: role,
+          협회직위: role,
           성명: name,
+          소속및직위: company || "-",
           작성일자: dateStr
         };
 
@@ -1394,7 +1560,6 @@
           form.appendChild(input);
         });
 
-        // 3. DataTransfer를 통해 생성된 JPG File 객체를 file input에 바인딩
         const fileInput = document.createElement("input");
         fileInput.type = "file";
         fileInput.name = "위임장_첨부파일";
@@ -1423,9 +1588,9 @@
           "",
           "2027년도 제37회 이사회에 부득이 불참하게 되어 의장에게 모든 권한을 위임하고 위임장을 제출합니다.",
           "",
-          `■ 소 속 : ${company || "-"}`,
-          `■ 직 위 : ${role}`,
+          `■ 협회 직위 : ${role}`,
           `■ 성 명 : ${name}`,
+          `■ 소속 및 직위 : ${company || "-"}`,
           `■ 참석여부 : 불참 (의장 위임)`,
           `■ 작성일자 : ${dateStr}`,
           `■ 첨부파일 : ${fileName}`,
