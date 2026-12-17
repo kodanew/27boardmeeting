@@ -922,6 +922,11 @@
         <div class="agenda-narrative-box" id="deliberations-container"></div>
       </div>
 
+      <div class="agenda-group" id="etc-group">
+        <div class="agenda-group-title sub">기타사항</div>
+        <div class="agenda-narrative-box" id="etc-container"></div>
+      </div>
+
       <div class="next-nav">
         <button class="btn btn-outline" onclick="goPage(2)">← 이전</button>
         <button class="btn btn-primary" onclick="goPage(4)">다음 : 참석 여부 회신 →</button>
@@ -975,6 +980,7 @@
 
         <div class="form-group">
           <label>오찬 참석 여부</label>
+          <div id="lunch-info" class="notice-box" style="margin:0 0 8px"></div>
           <div class="radio-row">
             <div class="radio-box selected" onclick="selectLunch(this, '회의+오찬 모두 참석')">회의+오찬 모두 참석</div>
             <div class="radio-box" onclick="selectLunch(this, '회의만 참석')">회의만 참석</div>
@@ -1146,6 +1152,16 @@
           desc: "정책·제도개선 건의, 대외협력 및 회원사 지원사업 추진 경과"
         }
       ],
+      etc: [
+        {
+          label: "제1호 의안 · 정관 및 제규정 개정(안) 심의의 건",
+          text: "협회 운영의 효율성과 명확성을 높이기 위한 정관 및 관련 제규정 정비(안)을 심의하는 사항입니다."
+        },
+        {
+          label: "제2호 의안 · 2027년도 정기총회 소집 및 부의안건 상정의 건",
+          text: "2027년도 정기총회 개최 일시·장소와 총회에 상정할 부의안건을 확정하는 사항입니다."
+        }
+      ],
       deliberations: [
         {
           label: "제1호 의안 · 2026년도 사업실적 및 결산(안) 승인의 건",
@@ -1155,14 +1171,6 @@
           label: "제2호 의안 · 2027년도 사업계획 및 예산(안) 승인의 건",
           text: "2027년도 핵심 중점사업 추진계획과 이에 따른 회계별 예산 편성(안)을 심의·의결하는 사항입니다."
         },
-        {
-          label: "제3호 의안 · 정관 및 제규정 개정(안) 심의의 건",
-          text: "협회 운영의 효율성과 명확성을 높이기 위한 정관 및 관련 제규정 정비(안)을 심의하는 사항입니다."
-        },
-        {
-          label: "제4호 의안 · 2027년도 정기총회 소집 및 부의안건 상정의 건",
-          text: "2027년도 정기총회 개최 일시·장소와 총회에 상정할 부의안건을 확정하는 사항입니다."
-        }
       ]
     };
 
@@ -1196,6 +1204,15 @@
           )
           .join("");
       }
+    }
+
+    function renderEtc() {
+      document.getElementById("etc-container").innerHTML = AGENDA_DATA.etc.map(item => `
+        <div class="agenda-narrative-item">
+          <div class="agenda-narrative-heading">${item.label}</div>
+          <div class="agenda-narrative-body">${item.text}</div>
+        </div>`).join("");
+      document.getElementById("etc-group").style.display = AGENDA_DATA.etc.length ? "" : "none";
     }
 
     const PAGE_TITLES = {
@@ -1304,6 +1321,7 @@
             title: data.subject,
             text: data.body
           });
+          showDone('참석 신청을 보냈습니다', '카카오톡에서 전송까지 마치셨다면 접수됩니다.');
           return;
         } catch (err) {
           if (err.name === 'AbortError') return;
@@ -1311,7 +1329,7 @@
       }
 
       await copyTextFallback(data.body);
-      alert("참석 신청 내용이 복사되었습니다.\n협회 카카오톡 채팅방에 붙여넣기(Ctrl+V)하여 보내주세요.");
+      showDone('한 단계가 남았습니다', '내용이 복사되었습니다. 협회 카카오톡 채팅방에 붙여넣어 보내주세요.');
     }
 
     async function sendAttendanceMail() {
@@ -1342,7 +1360,7 @@
         });
 
         if (res.ok) {
-          alert(`${data.name} ${data.role}님의 현장참석 신청이 협회 메일로 자동 발송되었습니다.\n감사합니다.`);
+          showDone('신청이 잘 되었습니다', `${data.name} ${data.role}님, 현장참석 신청이 협회 메일로 발송되었습니다. 이사회에서 뵙겠습니다.`);
         } else {
           throw new Error("FormSubmit response not ok");
         }
@@ -1556,6 +1574,7 @@
             text: textMsg,
             files: [file]
           });
+          showDone('위임장을 보냈습니다', '카카오톡에서 전송까지 마치셨다면 접수됩니다. 감사합니다.');
           return;
         }
 
@@ -1569,6 +1588,7 @@
             title: subject,
             text: textMsg
           });
+          showDone('한 단계가 남았습니다', '저장된 위임장 이미지를 카카오톡에 첨부해 보내주세요.');
           return;
         }
 
@@ -1658,7 +1678,7 @@
 
         setTimeout(() => {
           form.remove();
-          alert(`${name} ${role}님의 위임장(${fileName})이 협회 메일로 발송 요청되었습니다.\n(수신 메일함에서 도착 여부를 확인해 주세요.)`);
+          showDone('위임장 발송을 요청했습니다', `${name} ${role}님, 감사합니다. 도착 여부는 협회(02-512-4750)에서 확인하실 수 있습니다.`);
         }, 600);
       } catch (err) {
         console.error(err);
@@ -1703,10 +1723,13 @@
   const br = s => esc(s).replace(/\n/g, '<br>');
   const val = i => document.querySelectorAll('#page-2 .info-item')[i].querySelector('.info-val');
   const text = el => el ? el.textContent.trim() : '';
-  const F = {notice:'변경 공지 (비우면 숨김)', date:'일시', lunch:'오찬 안내', place:'장소', address:'주소', deadline:'회신기한', sign:'인사말 날짜'};
+  const F = {meeting:'회의명', target:'참석대상', lunchPlace:'오찬 식당 이름', lunchTime:'오찬 시간 (예: 12:30~14:00)', signer:'인사말 서명 (회장 성명 줄)', notice:'변경 공지 (비우면 숨김)', date:'일시', lunch:'오찬 안내', place:'장소', address:'주소', deadline:'회신기한', sign:'인사말 날짜', status:'참석 현황 (예: 12/20 기준 32분 회신, 비우면 숨김)'};
 
   // content.json 이 없을 때는 지금 화면의 내용이 기본값
-  let data = {notice:'', date:text(val(1).querySelector('strong')), lunch:text(val(1).querySelector('small')),
+  const greet = [...document.querySelectorAll('.greeting-box p')].map(p =>
+    p.innerHTML.replace(/<strong>(.*?)<\/strong>/g, '**$1**').replace(/\s+/g, ' ').trim()).join('\n\n');
+  let data = {meeting:text(val(0)), target:text(val(3)), lunchPlace:'', lunchTime:'', greeting:greet,
+    signer:$('.sign-off').lastChild.textContent.trim(), etc:AGENDA_DATA.etc, notice:'', status:'', date:text(val(1).querySelector('strong')), lunch:text(val(1).querySelector('small')),
     place:text(val(2).querySelector('strong')), address:text(val(2).querySelector('small')),
     deadline:text(val(4).querySelector('strong')), sign:text($('.sign-off span')),
     reports:AGENDA_DATA.reports, deliberations:AGENDA_DATA.deliberations};
@@ -1717,16 +1740,37 @@
 
   function apply(c){
     const two = (i, a, b) => val(i).innerHTML = `<strong>${esc(a)}</strong><small>${esc(b)}</small>`;
-    two(1, c.date, c.lunch); two(2, c.place, c.address); two(4, c.deadline, '현장 참석 여부 또는 위임장 제출');
+    const meal = [c.lunchTime, c.lunchPlace].filter(Boolean).join(' · ') || '식당·시간 추후 안내';
+    two(1, c.date, c.lunch);
+    val(1).insertAdjacentHTML('beforeend', `<small>🍽 오찬: ${esc(meal)}</small>`);
+    $('#lunch-info').textContent = '🍽 오찬: ' + meal;
+    val(0).innerHTML = `<strong>${esc(c.meeting)}</strong>`;
+    val(3).textContent = c.target;
+    $('#page-1 .sec-label').textContent = c.meeting + ' 소집통지';
+    $('#page-1 .main-title').innerHTML = esc(c.meeting) + '<br>개최 안내';
+    $('.proxy-body').textContent = `위 사람(의장)에게 한국디벨로퍼협회 ${c.meeting}의 모든 권한을 위임함.`;
+    $('.greeting-box').innerHTML = c.greeting.split(/\n\s*\n/).map(t =>
+      `<p>${br(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`).join('');
+    $('.sign-off').lastChild.textContent = c.signer; two(2, c.place, c.address); two(4, c.deadline, '현장 참석 여부 또는 위임장 제출');
     $('.sign-off span').textContent = c.sign;
-    note.innerHTML = '📌 ' + br(c.notice); note.style.display = c.notice ? 'block' : 'none';
+    note.innerHTML = [c.notice && '📌 ' + br(c.notice), c.status && '👥 ' + br(c.status)].filter(Boolean).join('<br>'); note.style.display = note.innerHTML ? 'block' : 'none';
     AGENDA_DATA.reports = c.reports.map(a => ({no:esc(a.no), title:esc(a.title), desc:br(a.desc)}));
     AGENDA_DATA.deliberations = c.deliberations.map(a => ({label:esc(a.label), text:br(a.text)}));
-    renderAgenda();
+    AGENDA_DATA.etc = c.etc.map(a => ({label:esc(a.label), text:br(a.text)}));
+    renderAgenda(); renderEtc();
   }
 
+  // 이전 형식으로 저장된 내용은 제3·4호 의안을 기타사항으로 옮김
+  function upgrade(c){
+    if (c.etc || !c.deliberations) return c;
+    const old = a => /^제[34]호/.test(a.label);
+    return {...c, etc:c.deliberations.filter(old).map((a, i) => ({...a, label:a.label.replace(/^제[34]호/, `제${i + 1}호`)})),
+      deliberations:c.deliberations.filter(a => !old(a))};
+  }
+  apply(data);
+
   const loaded = fetch('content.json?t=' + Date.now(), {cache:'no-store'})
-    .then(r => r.ok ? r.json() : null).then(c => { if (c) { data = {...data, ...c}; apply(data); } }).catch(() => {});
+    .then(r => r.ok ? r.json() : null).then(c => { if (c) { data = {...data, ...upgrade(c)}; apply(data); } }).catch(() => {});
 
   if (!new URLSearchParams(location.search).has('admin')) return;
 
@@ -1741,8 +1785,10 @@
     </div>
     <div id="adm-edit" style="display:none">
       <div id="adm-fields"></div>
+      <div class="form-group"><label>회장 인사말씀 (빈 줄로 문단 구분, **굵게**)</label><textarea id="adm-greeting" rows="12" class="form-control"></textarea></div>
       <div class="form-group"><label>보고사항 (한 줄에 하나: 번호 | 제목 | 설명)</label><textarea id="adm-rep" rows="3" class="form-control"></textarea></div>
       <div class="form-group"><label>심의·의결사항 (한 줄에 하나: 의안명 | 설명)</label><textarea id="adm-del" rows="9" class="form-control"></textarea></div>
+      <div class="form-group"><label>기타사항 (한 줄에 하나: 의안명 | 설명)</label><textarea id="adm-etc" rows="5" class="form-control"></textarea></div>
       <button class="btn btn-primary" id="adm-save">저장하기</button>
     </div>
     <button class="btn btn-outline" id="adm-close" style="margin-top:10px">닫기</button></div>`;
@@ -1766,13 +1812,15 @@
         {headers:{Authorization:'Bearer ' + $('#adm-token').value.trim()}});
       if (!repo.ok) throw 0;
       const r = await api();
-      if (r.ok) { const f = await r.json(); sha = f.sha; data = {...data, ...JSON.parse(decode(f.content))}; }
+      if (r.ok) { const f = await r.json(); sha = f.sha; data = {...data, ...upgrade(JSON.parse(decode(f.content)))}; }
       else if (r.status !== 404) throw 0;
     } catch (e) { return alert('저장소 이름과 토큰을 확인해 주세요.'); }
     $('#adm-fields').innerHTML = Object.entries(F).map(([k, t]) =>
       `<div class="form-group"><label>${t}</label><input id="adm-${k}" class="form-control" value="${esc(data[k])}"></div>`).join('');
     $('#adm-rep').value = data.reports.map(a => [a.no, a.title, a.desc].join(' | ')).join('\n');
     $('#adm-del').value = data.deliberations.map(a => [a.label, a.text].join(' | ')).join('\n');
+    $('#adm-greeting').value = data.greeting;
+    $('#adm-etc').value = data.etc.map(a => [a.label, a.text].join(' | ')).join('\n');
     $('#adm-login').style.display = 'none'; $('#adm-edit').style.display = 'block';
   };
 
@@ -1780,6 +1828,8 @@
     const rows = id => $(id).value.split('\n').filter(x => x.trim()).map(x => x.split('|').map(s => s.trim()));
     const next = {};
     Object.keys(F).forEach(k => next[k] = $('#adm-' + k).value.trim());
+    next.greeting = $('#adm-greeting').value.trim();
+    next.etc = rows('#adm-etc').map(([label, t = '']) => ({label, text:t}));
     next.reports = rows('#adm-rep').map(([no, title = '', desc = '']) => ({no, title, desc}));
     next.deliberations = rows('#adm-del').map(([label, t = '']) => ({label, text:t}));
     const btn = $('#adm-save'); btn.disabled = true;
@@ -1793,6 +1843,33 @@
     } finally { btn.disabled = false; }
   };
 })();
+</script>
+<style>
+  body { padding-bottom: 110px; }
+  #quick-bar { position:fixed; left:0; right:0; bottom:0; z-index:998; background:#fff; border-top:2px solid var(--gold); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  #quick-bar div { max-width:640px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #quick-bar .btn { font-size:16px; }
+  #done-screen { position:fixed; inset:0; z-index:1500; background:rgba(15,37,68,.6); display:flex; align-items:center; justify-content:center; padding:24px; }
+  #done-screen div { background:#fff; border-radius:16px; padding:28px 22px; max-width:360px; text-align:center; word-break:keep-all; }
+  #done-screen h3 { color:var(--navy); margin-bottom:10px; }
+  #done-screen p { margin-bottom:20px; }
+</style>
+<div id="quick-bar"><div>
+  <button type="button" class="btn btn-primary" onclick="goPage(4); openAttendForm();">현장참석 하기</button>
+  <button type="button" class="btn btn-outline" onclick="goPage(5)">위임장 제출</button>
+</div></div>
+<script>
+  // 하단 바로가기는 1~3쪽에서만 표시
+  const movePage = window.goPage;
+  window.goPage = n => { movePage(n); document.getElementById('quick-bar').style.display = n <= 3 ? '' : 'none'; };
+  function showDone(title, msg) {
+    const d = document.createElement('div');
+    d.id = 'done-screen'; d.setAttribute('role', 'alertdialog');
+    d.innerHTML = '<div><h3></h3><p></p><button type="button" class="btn btn-primary">확인</button></div>';
+    d.querySelector('h3').textContent = title; d.querySelector('p').textContent = msg;
+    d.querySelector('button').onclick = () => { d.remove(); goPage(1); };
+    document.body.appendChild(d);
+  }
 </script>
 </body>
 </html>
