@@ -1695,5 +1695,104 @@
     // 초기 안건 렌더링 실행
     renderAgenda();
   </script>
+<script>
+/* ===== 관리자 모드: 주소 뒤에 ?admin 을 붙여 접속. 저장 내용은 저장소의 content.json ===== */
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const br = s => esc(s).replace(/\n/g, '<br>');
+  const val = i => document.querySelectorAll('#page-2 .info-item')[i].querySelector('.info-val');
+  const text = el => el ? el.textContent.trim() : '';
+  const F = {notice:'변경 공지 (비우면 숨김)', date:'일시', lunch:'오찬 안내', place:'장소', address:'주소', deadline:'회신기한', sign:'인사말 날짜'};
+
+  // content.json 이 없을 때는 지금 화면의 내용이 기본값
+  let data = {notice:'', date:text(val(1).querySelector('strong')), lunch:text(val(1).querySelector('small')),
+    place:text(val(2).querySelector('strong')), address:text(val(2).querySelector('small')),
+    deadline:text(val(4).querySelector('strong')), sign:text($('.sign-off span')),
+    reports:AGENDA_DATA.reports, deliberations:AGENDA_DATA.deliberations};
+
+  const note = document.createElement('div');
+  note.className = 'notice-box'; note.style.cssText = 'margin:0 0 16px;display:none';
+  $('#page-1 .main-title').after(note);
+
+  function apply(c){
+    const two = (i, a, b) => val(i).innerHTML = `<strong>${esc(a)}</strong><small>${esc(b)}</small>`;
+    two(1, c.date, c.lunch); two(2, c.place, c.address); two(4, c.deadline, '현장 참석 여부 또는 위임장 제출');
+    $('.sign-off span').textContent = c.sign;
+    note.innerHTML = '📌 ' + br(c.notice); note.style.display = c.notice ? 'block' : 'none';
+    AGENDA_DATA.reports = c.reports.map(a => ({no:esc(a.no), title:esc(a.title), desc:br(a.desc)}));
+    AGENDA_DATA.deliberations = c.deliberations.map(a => ({label:esc(a.label), text:br(a.text)}));
+    renderAgenda();
+  }
+
+  const loaded = fetch('content.json?t=' + Date.now(), {cache:'no-store'})
+    .then(r => r.ok ? r.json() : null).then(c => { if (c) { data = {...data, ...c}; apply(data); } }).catch(() => {});
+
+  if (!new URLSearchParams(location.search).has('admin')) return;
+
+  const panel = document.createElement('div');
+  panel.style.cssText = 'position:fixed;inset:0;z-index:2000;background:#fff;overflow:auto;padding:20px';
+  panel.innerHTML = `<div style="max-width:600px;margin:0 auto">
+    <h2 class="page-title">관리자 수정</h2>
+    <div id="adm-login">
+      <div class="form-group"><label>저장소 (계정명/저장소명)</label><input id="adm-repo" class="form-control"></div>
+      <div class="form-group"><label>GitHub 토큰</label><input id="adm-token" type="password" class="form-control"></div>
+      <button class="btn btn-primary" id="adm-open">들어가기</button>
+    </div>
+    <div id="adm-edit" style="display:none">
+      <div id="adm-fields"></div>
+      <div class="form-group"><label>보고사항 (한 줄에 하나: 번호 | 제목 | 설명)</label><textarea id="adm-rep" rows="3" class="form-control"></textarea></div>
+      <div class="form-group"><label>심의·의결사항 (한 줄에 하나: 의안명 | 설명)</label><textarea id="adm-del" rows="9" class="form-control"></textarea></div>
+      <button class="btn btn-primary" id="adm-save">저장하기</button>
+    </div>
+    <button class="btn btn-outline" id="adm-close" style="margin-top:10px">닫기</button></div>`;
+  document.body.appendChild(panel);
+
+  const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : '';
+  const dir = location.pathname.split('/')[1];
+  if (owner) $('#adm-repo').value = owner + '/' + (dir && !dir.endsWith('.html') ? dir : location.hostname);
+
+  let sha;
+  const api = (opt = {}) => fetch(`https://api.github.com/repos/${$('#adm-repo').value.trim()}/contents/content.json`, {
+    ...opt, cache:'no-store', headers:{Authorization:'Bearer ' + $('#adm-token').value.trim(), Accept:'application/vnd.github+json'}});
+  const decode = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  const encode = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+  $('#adm-close').onclick = () => panel.remove();
+  $('#adm-open').onclick = async () => {
+    try {
+      await loaded;
+      const repo = await fetch('https://api.github.com/repos/' + $('#adm-repo').value.trim(),
+        {headers:{Authorization:'Bearer ' + $('#adm-token').value.trim()}});
+      if (!repo.ok) throw 0;
+      const r = await api();
+      if (r.ok) { const f = await r.json(); sha = f.sha; data = {...data, ...JSON.parse(decode(f.content))}; }
+      else if (r.status !== 404) throw 0;
+    } catch (e) { return alert('저장소 이름과 토큰을 확인해 주세요.'); }
+    $('#adm-fields').innerHTML = Object.entries(F).map(([k, t]) =>
+      `<div class="form-group"><label>${t}</label><input id="adm-${k}" class="form-control" value="${esc(data[k])}"></div>`).join('');
+    $('#adm-rep').value = data.reports.map(a => [a.no, a.title, a.desc].join(' | ')).join('\n');
+    $('#adm-del').value = data.deliberations.map(a => [a.label, a.text].join(' | ')).join('\n');
+    $('#adm-login').style.display = 'none'; $('#adm-edit').style.display = 'block';
+  };
+
+  $('#adm-save').onclick = async () => {
+    const rows = id => $(id).value.split('\n').filter(x => x.trim()).map(x => x.split('|').map(s => s.trim()));
+    const next = {};
+    Object.keys(F).forEach(k => next[k] = $('#adm-' + k).value.trim());
+    next.reports = rows('#adm-rep').map(([no, title = '', desc = '']) => ({no, title, desc}));
+    next.deliberations = rows('#adm-del').map(([label, t = '']) => ({label, text:t}));
+    const btn = $('#adm-save'); btn.disabled = true;
+    try {
+      const r = await api({method:'PUT', body:JSON.stringify({message:'이사회 안내 수정', content:encode(JSON.stringify(next, null, 2)), sha})});
+      if (!r.ok) throw r.status;
+      sha = (await r.json()).content.sha; data = next; apply(data);
+      alert('저장했습니다. 임원님 화면에는 1~2분 뒤 반영됩니다.');
+    } catch (e) {
+      alert(e === 409 ? '다른 곳에서 먼저 수정되었습니다. 새로고침 후 다시 해 주세요.' : '저장하지 못했습니다. 토큰의 쓰기 권한을 확인해 주세요.');
+    } finally { btn.disabled = false; }
+  };
+})();
+</script>
 </body>
 </html>
